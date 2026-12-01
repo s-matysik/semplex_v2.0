@@ -1,0 +1,753 @@
+{
+ "SAT_QUAL": {
+  "rows": [
+   {
+    "id": "sum",
+    "label": "Regresja na \u015brednich pozycji",
+    "sub": "obserwowalne \u00b7 bez modelu b\u0142\u0119du pomiaru",
+    "est": 0.1969395066141741,
+    "lo": 0.03586385377981199,
+    "hi": 0.3732474376442887,
+    "se": 0.0865732711047985,
+    "point_valid": true,
+    "n_valid": 500,
+    "valid_share": 1.0,
+    "rejected": {},
+    "ci_available": true,
+    "low_valid_share": false,
+    "delta": -1.7299738804041265,
+    "corrects_error": false,
+    "cross_loadings": false,
+    "agrees": false
+   },
+   {
+    "id": "fscore",
+    "label": "Wyniki czynnikowe (regresyjne)",
+    "sub": "obserwowalne \u00b7 wyniki z CFA",
+    "est": -0.45503083106446673,
+    "lo": -0.8973164010846927,
+    "hi": 0.011147139273085917,
+    "se": 0.22828163920575606,
+    "point_valid": true,
+    "n_valid": 440,
+    "valid_share": 0.88,
+    "rejected": {
+     "cfa_inadmissible": 60
+    },
+    "ci_available": true,
+    "low_valid_share": true,
+    "delta": 0.6866124383381446,
+    "corrects_error": false,
+    "cross_loadings": false,
+    "agrees": true
+   },
+   {
+    "id": "croon",
+    "label": "Korekta Croona",
+    "sub": "korekta \u00b7 Croon (2002)",
+    "est": -0.269789748889153,
+    "lo": -0.6114388803637557,
+    "hi": 0.1257181309095463,
+    "se": 0.19477454302778854,
+    "point_valid": true,
+    "n_valid": 440,
+    "valid_share": 0.88,
+    "rejected": {
+     "cfa_inadmissible": 60
+    },
+    "ci_available": true,
+    "low_valid_share": true,
+    "delta": -1.864750492021401e-07,
+    "corrects_error": true,
+    "cross_loadings": false,
+    "agrees": true
+   },
+   {
+    "id": "single",
+    "label": "Pojedynczy wska\u017anik z korekt\u0105 \u03b1",
+    "sub": "korekta \u00b7 wariancja b\u0142\u0119du = (1 \u2212 \u03b1)\u00b7\u03c3\u00b2",
+    "est": -0.1989536256852249,
+    "lo": -0.7069505556752012,
+    "hi": 0.19007360207731466,
+    "se": 0.23318571184988254,
+    "point_valid": true,
+    "n_valid": 471,
+    "valid_share": 0.942,
+    "rejected": {
+     "inadmissible": 29
+    },
+    "ci_available": true,
+    "low_valid_share": true,
+    "delta": -0.2625606072709579,
+    "corrects_error": true,
+    "cross_loadings": false,
+    "agrees": true
+   },
+   {
+    "id": "sam",
+    "label": "SAM (lokalny)",
+    "sub": "latentne \u00b7 najpierw pomiar, potem struktura",
+    "est": -0.1083395036632621,
+    "lo": -0.5643948886710932,
+    "hi": 0.3966353249473325,
+    "se": 0.24278210952475598,
+    "point_valid": true,
+    "n_valid": 500,
+    "valid_share": 1.0,
+    "rejected": {},
+    "ci_available": true,
+    "low_valid_share": false,
+    "delta": -0.5984299481105909,
+    "corrects_error": true,
+    "cross_loadings": false,
+    "agrees": true
+   },
+   {
+    "id": "esem",
+    "label": "Przybli\u017cenie ESEM",
+    "sub": "rotacja target rozwi\u0105zania ML \u00b7 \u0142adunki krzy\u017cowe dopuszczone",
+    "est": 0.6246518832276982,
+    "lo": null,
+    "hi": null,
+    "se": null,
+    "point_valid": false,
+    "n_valid": 157,
+    "valid_share": 0.314,
+    "rejected": {
+     "efa_heywood": 343
+    },
+    "ci_available": false,
+    "low_valid_share": true,
+    "delta": -3.3153280260561515,
+    "corrects_error": true,
+    "cross_loadings": true,
+    "agrees": false
+   },
+   {
+    "id": "sem",
+    "label": "SEM \u0142\u0105czny",
+    "sub": "latentne \u00b7 pomiar i struktura szacowane razem w modelu zredukowanym",
+    "est": -0.2697897991982191,
+    "lo": -0.6114389516580379,
+    "hi": 0.12571813135401982,
+    "se": 0.19477455432984675,
+    "point_valid": true,
+    "n_valid": 440,
+    "valid_share": 0.88,
+    "rejected": {
+     "inadmissible": 60
+    },
+    "ci_available": true,
+    "low_valid_share": true,
+    "delta": -0.0,
+    "corrects_error": true,
+    "cross_loadings": false,
+    "agrees": true
+   }
+  ],
+  "spread": 1.079682714292165,
+  "underestimate": -1.7299738804041265,
+  "share_measurement": 0.8482285713992265,
+  "rule": "diagnostic",
+  "errors": 0,
+  "reduced_model": true,
+  "agree": 5,
+  "waterfall": [
+   {
+    "label": "\u015arednie pozycji",
+    "value": 0.1969395066141741,
+    "kind": "start"
+   },
+   {
+    "label": "Pojedynczy wska\u017anik \u2212 \u015brednie",
+    "value": -0.395893132299399,
+    "kind": "step"
+   },
+   {
+    "label": "SAM \u2212 pojedynczy wska\u017anik",
+    "value": 0.0906141220219628,
+    "kind": "step"
+   },
+   {
+    "label": "SEM \u0142\u0105czny \u2212 SAM",
+    "value": -0.161450295534957,
+    "kind": "step"
+   },
+   {
+    "label": "SEM \u0142\u0105czny",
+    "value": -0.2697897991982191,
+    "kind": "end"
+   },
+   {
+    "label": "ESEM (przybli\u017cenie) \u2212 SEM \u0142\u0105czny",
+    "value": 0.8944416824259173,
+    "kind": "aside"
+   }
+  ],
+  "recommended": null,
+  "reasons": [
+   "Cz\u0119\u015b\u0107 podej\u015b\u0107 nie ma wiarygodnego przedzia\u0142u (za ma\u0142o dopuszczalnych losowa\u0144 bootstrap lub niedopuszczalne rozwi\u0105zanie w pr\u00f3bie): Przybli\u017cenie ESEM.",
+   "Predyktory s\u0105 bardzo silnie skorelowane na poziomie latentnym (r = 0,89). Efekty cz\u0105stkowe s\u0105 niestabilne i zale\u017c\u0105 od podej\u015bcia - ostro\u017cnie interpretuj ich oddzielne wk\u0142ady. \u0141\u0105czenie konstrukt\u00f3w wymaga uzasadnienia teoretycznego, a nie tylko wysokiej korelacji.",
+   "Diagnostyka: N = 250 < 300. Przy ma\u0142ych pr\u00f3bach rozwi\u0105zania SEM \u0142\u0105cznego cz\u0119\u015bciej bywaj\u0105 niezbie\u017cne lub niedopuszczalne; sprawd\u017a liczb\u0119 dopuszczalnych losowa\u0144 i por\u00f3wnaj wynik z SAM.",
+   "Diagnostyka: przybli\u017cenie ESEM r\u00f3\u017cni si\u0119 od SEM \u0142\u0105cznego o +0,89, a najwi\u0119kszy \u0142adunek krzy\u017cowy wynosi 0,47 - sprawd\u017a, czy \u0142adunki krzy\u017cowe maj\u0105 uzasadnienie merytoryczne.",
+   "SEMplex nie wskazuje najlepszego podej\u015bcia: SEM \u0142\u0105czny jest punktem odniesienia na wykresie, a r\u00f3\u017cnice opisuj\u0105 wra\u017cliwo\u015b\u0107 wyniku na reprezentacj\u0119 konstrukt\u00f3w."
+  ],
+  "n": 250,
+  "alpha": {
+   "QUAL": 0.8685179483641731,
+   "VAL": 0.8319666067452305,
+   "SAT": 0.8942951879313618
+  },
+  "mean_alpha": 0.8649265810135884,
+  "cfa_fit": {
+   "chi2": 133.98464335486838,
+   "df": 62,
+   "pvalue": 3.25061532355294e-07,
+   "cfi": 0.9667789253197827,
+   "tli": 0.958205744757146,
+   "rmsea": 0.06814815139843315,
+   "rmsea_lo": 0.05230600078659969,
+   "rmsea_hi": 0.08397769673326919,
+   "pclose": 0.030925269278782475,
+   "srmr": 0.03531888282914032,
+   "aic": 11846.199652950922,
+   "bic": 11948.322019568926,
+   "abic": 11856.389535408662,
+   "loglik": -5894.099826475461,
+   "npar": 29,
+   "chi2_base": 2244.836685681763,
+   "df_base": 78,
+   "n": 250
+  },
+  "sem_fit": {
+   "chi2": 133.98464335487014,
+   "df": 62,
+   "pvalue": 3.250615323551385e-07,
+   "cfi": 0.9667789253197819,
+   "tli": 0.958205744757145,
+   "rmsea": 0.06814815139843398,
+   "rmsea_lo": 0.052306000786600575,
+   "rmsea_hi": 0.08397769673326998,
+   "pclose": 0.030925269278776257,
+   "srmr": 0.03531888121403785,
+   "aic": 11846.199652950923,
+   "bic": 11948.322019568928,
+   "abic": 11856.389535408664,
+   "loglik": -5894.099826475462,
+   "npar": 29,
+   "chi2_base": 2244.836685681763,
+   "df_base": 78,
+   "n": 250
+  },
+  "esem_max_cross": 0.47049721636399344,
+  "R": 500,
+  "R_done": 500,
+  "R_ok": 157,
+  "pred_r": 0.8925200778798245,
+  "collinear": true,
+  "seed": 1,
+  "y": "SAT",
+  "xs": [
+   "QUAL",
+   "VAL"
+  ],
+  "x": "QUAL",
+  "syntax": "QUAL =~ qual1 + qual2 + qual3 + qual4 + qual5\nVAL =~ val1 + val2 + val3 + val4\nSAT =~ sat1 + sat2 + sat3 + sat4\nSAT ~ QUAL + VAL"
+ },
+ "SAT_VAL": {
+  "rows": [
+   {
+    "id": "sum",
+    "label": "Regresja na \u015brednich pozycji",
+    "sub": "obserwowalne \u00b7 bez modelu b\u0142\u0119du pomiaru",
+    "est": 0.6572051729533471,
+    "lo": 0.4891421376979131,
+    "hi": 0.7990067353107299,
+    "se": 0.07908103653003816,
+    "point_valid": true,
+    "n_valid": 500,
+    "valid_share": 1.0,
+    "rejected": {},
+    "ci_available": true,
+    "low_valid_share": false,
+    "delta": -0.4503766464928934,
+    "corrects_error": false,
+    "cross_loadings": false,
+    "agrees": false
+   },
+   {
+    "id": "fscore",
+    "label": "Wyniki czynnikowe (regresyjne)",
+    "sub": "obserwowalne \u00b7 wyniki z CFA",
+    "est": 1.405054030336343,
+    "lo": 0.9707266272836937,
+    "hi": 1.8317639483571018,
+    "se": 0.22148267576381994,
+    "point_valid": true,
+    "n_valid": 440,
+    "valid_share": 0.88,
+    "rejected": {
+     "cfa_inadmissible": 60
+    },
+    "ci_available": true,
+    "low_valid_share": true,
+    "delta": 0.17505238819377997,
+    "corrects_error": false,
+    "cross_loadings": false,
+    "agrees": true
+   },
+   {
+    "id": "croon",
+    "label": "Korekta Croona",
+    "sub": "korekta \u00b7 Croon (2002)",
+    "est": 1.1957373082413174,
+    "lo": 0.8238571181386788,
+    "hi": 1.5370190242786863,
+    "se": 0.18698778708860653,
+    "point_valid": true,
+    "n_valid": 440,
+    "valid_share": 0.88,
+    "rejected": {
+     "cfa_inadmissible": 60
+    },
+    "ci_available": true,
+    "low_valid_share": true,
+    "delta": -3.603774650839698e-08,
+    "corrects_error": true,
+    "cross_loadings": false,
+    "agrees": true
+   },
+   {
+    "id": "single",
+    "label": "Pojedynczy wska\u017anik z korekt\u0105 \u03b1",
+    "sub": "korekta \u00b7 wariancja b\u0142\u0119du = (1 \u2212 \u03b1)\u00b7\u03c3\u00b2",
+    "est": 1.1103608200740693,
+    "lo": 0.7431944003005077,
+    "hi": 1.6177767609142168,
+    "se": 0.22443972658061706,
+    "point_valid": true,
+    "n_valid": 471,
+    "valid_share": 0.942,
+    "rejected": {
+     "inadmissible": 29
+    },
+    "ci_available": true,
+    "low_valid_share": true,
+    "delta": -0.07140073960535787,
+    "corrects_error": true,
+    "cross_loadings": false,
+    "agrees": true
+   },
+   {
+    "id": "sam",
+    "label": "SAM (lokalny)",
+    "sub": "latentne \u00b7 najpierw pomiar, potem struktura",
+    "est": 1.039991035367103,
+    "lo": 0.5550427498177865,
+    "hi": 1.486406916455482,
+    "se": 0.23730992074951154,
+    "point_valid": true,
+    "n_valid": 500,
+    "valid_share": 1.0,
+    "rejected": {},
+    "ci_available": true,
+    "low_valid_share": false,
+    "delta": -0.13025127616216847,
+    "corrects_error": true,
+    "cross_loadings": false,
+    "agrees": true
+   },
+   {
+    "id": "esem",
+    "label": "Przybli\u017cenie ESEM",
+    "sub": "rotacja target rozwi\u0105zania ML \u00b7 \u0142adunki krzy\u017cowe dopuszczone",
+    "est": 0.2084013926955742,
+    "lo": null,
+    "hi": null,
+    "se": null,
+    "point_valid": false,
+    "n_valid": 157,
+    "valid_share": 0.314,
+    "rejected": {
+     "efa_heywood": 343
+    },
+    "ci_available": false,
+    "low_valid_share": true,
+    "delta": -0.825713069460237,
+    "corrects_error": true,
+    "cross_loadings": true,
+    "agrees": false
+   },
+   {
+    "id": "sem",
+    "label": "SEM \u0142\u0105czny",
+    "sub": "latentne \u00b7 pomiar i struktura szacowane razem w modelu zredukowanym",
+    "est": 1.195737351332997,
+    "lo": 0.8238571288043417,
+    "hi": 1.5370190907175247,
+    "se": 0.1869877975865388,
+    "point_valid": true,
+    "n_valid": 440,
+    "valid_share": 0.88,
+    "rejected": {
+     "inadmissible": 60
+    },
+    "ci_available": true,
+    "low_valid_share": true,
+    "delta": 0.0,
+    "corrects_error": true,
+    "cross_loadings": false,
+    "agrees": true
+   }
+  ],
+  "spread": 1.196652637640769,
+  "underestimate": -0.4503766464928934,
+  "share_measurement": 0.8414643828418743,
+  "rule": "diagnostic",
+  "errors": 0,
+  "reduced_model": true,
+  "agree": 5,
+  "waterfall": [
+   {
+    "label": "\u015arednie pozycji",
+    "value": 0.6572051729533471,
+    "kind": "start"
+   },
+   {
+    "label": "Pojedynczy wska\u017anik \u2212 \u015brednie",
+    "value": 0.4531556471207222,
+    "kind": "step"
+   },
+   {
+    "label": "SAM \u2212 pojedynczy wska\u017anik",
+    "value": -0.07036978470696642,
+    "kind": "step"
+   },
+   {
+    "label": "SEM \u0142\u0105czny \u2212 SAM",
+    "value": 0.15574631596589406,
+    "kind": "step"
+   },
+   {
+    "label": "SEM \u0142\u0105czny",
+    "value": 1.195737351332997,
+    "kind": "end"
+   },
+   {
+    "label": "ESEM (przybli\u017cenie) \u2212 SEM \u0142\u0105czny",
+    "value": -0.9873359586374227,
+    "kind": "aside"
+   }
+  ],
+  "recommended": null,
+  "reasons": [
+   "Cz\u0119\u015b\u0107 podej\u015b\u0107 nie ma wiarygodnego przedzia\u0142u (za ma\u0142o dopuszczalnych losowa\u0144 bootstrap lub niedopuszczalne rozwi\u0105zanie w pr\u00f3bie): Przybli\u017cenie ESEM.",
+   "Predyktory s\u0105 bardzo silnie skorelowane na poziomie latentnym (r = 0,89). Efekty cz\u0105stkowe s\u0105 niestabilne i zale\u017c\u0105 od podej\u015bcia - ostro\u017cnie interpretuj ich oddzielne wk\u0142ady. \u0141\u0105czenie konstrukt\u00f3w wymaga uzasadnienia teoretycznego, a nie tylko wysokiej korelacji.",
+   "Diagnostyka: N = 250 < 300. Przy ma\u0142ych pr\u00f3bach rozwi\u0105zania SEM \u0142\u0105cznego cz\u0119\u015bciej bywaj\u0105 niezbie\u017cne lub niedopuszczalne; sprawd\u017a liczb\u0119 dopuszczalnych losowa\u0144 i por\u00f3wnaj wynik z SAM.",
+   "Diagnostyka: przybli\u017cenie ESEM r\u00f3\u017cni si\u0119 od SEM \u0142\u0105cznego o -0,99, a najwi\u0119kszy \u0142adunek krzy\u017cowy wynosi 0,47 - sprawd\u017a, czy \u0142adunki krzy\u017cowe maj\u0105 uzasadnienie merytoryczne.",
+   "SEMplex nie wskazuje najlepszego podej\u015bcia: SEM \u0142\u0105czny jest punktem odniesienia na wykresie, a r\u00f3\u017cnice opisuj\u0105 wra\u017cliwo\u015b\u0107 wyniku na reprezentacj\u0119 konstrukt\u00f3w."
+  ],
+  "n": 250,
+  "alpha": {
+   "QUAL": 0.8685179483641731,
+   "VAL": 0.8319666067452305,
+   "SAT": 0.8942951879313618
+  },
+  "mean_alpha": 0.8649265810135884,
+  "cfa_fit": {
+   "chi2": 133.98464335486838,
+   "df": 62,
+   "pvalue": 3.25061532355294e-07,
+   "cfi": 0.9667789253197827,
+   "tli": 0.958205744757146,
+   "rmsea": 0.06814815139843315,
+   "rmsea_lo": 0.05230600078659969,
+   "rmsea_hi": 0.08397769673326919,
+   "pclose": 0.030925269278782475,
+   "srmr": 0.03531888282914032,
+   "aic": 11846.199652950922,
+   "bic": 11948.322019568926,
+   "abic": 11856.389535408662,
+   "loglik": -5894.099826475461,
+   "npar": 29,
+   "chi2_base": 2244.836685681763,
+   "df_base": 78,
+   "n": 250
+  },
+  "sem_fit": {
+   "chi2": 133.98464335487014,
+   "df": 62,
+   "pvalue": 3.250615323551385e-07,
+   "cfi": 0.9667789253197819,
+   "tli": 0.958205744757145,
+   "rmsea": 0.06814815139843398,
+   "rmsea_lo": 0.052306000786600575,
+   "rmsea_hi": 0.08397769673326998,
+   "pclose": 0.030925269278776257,
+   "srmr": 0.03531888121403785,
+   "aic": 11846.199652950923,
+   "bic": 11948.322019568928,
+   "abic": 11856.389535408664,
+   "loglik": -5894.099826475462,
+   "npar": 29,
+   "chi2_base": 2244.836685681763,
+   "df_base": 78,
+   "n": 250
+  },
+  "esem_max_cross": 0.47049721636399344,
+  "R": 500,
+  "R_done": 500,
+  "R_ok": 157,
+  "pred_r": 0.8925200778798245,
+  "collinear": true,
+  "seed": 1,
+  "y": "SAT",
+  "xs": [
+   "QUAL",
+   "VAL"
+  ],
+  "x": "VAL",
+  "syntax": "QUAL =~ qual1 + qual2 + qual3 + qual4 + qual5\nVAL =~ val1 + val2 + val3 + val4\nSAT =~ sat1 + sat2 + sat3 + sat4\nSAT ~ QUAL + VAL"
+ },
+ "LOY_SAT": {
+  "rows": [
+   {
+    "id": "sum",
+    "label": "Regresja na \u015brednich pozycji",
+    "sub": "obserwowalne \u00b7 bez modelu b\u0142\u0119du pomiaru",
+    "est": 0.6499177667923922,
+    "lo": 0.5563301107345084,
+    "hi": 0.7324885356263402,
+    "se": 0.04420211885168706,
+    "point_valid": true,
+    "n_valid": 500,
+    "valid_share": 1.0,
+    "rejected": {},
+    "ci_available": true,
+    "low_valid_share": false,
+    "delta": -0.16692894937720845,
+    "corrects_error": false,
+    "cross_loadings": false,
+    "agrees": false
+   },
+   {
+    "id": "fscore",
+    "label": "Wyniki czynnikowe (regresyjne)",
+    "sub": "obserwowalne \u00b7 wyniki z CFA",
+    "est": 0.8421006726592587,
+    "lo": 0.7389923833808034,
+    "hi": 0.925086610367672,
+    "se": 0.04727684815856167,
+    "point_valid": true,
+    "n_valid": 500,
+    "valid_share": 1.0,
+    "rejected": {},
+    "ci_available": true,
+    "low_valid_share": false,
+    "delta": 0.07941300876377283,
+    "corrects_error": false,
+    "cross_loadings": false,
+    "agrees": true
+   },
+   {
+    "id": "croon",
+    "label": "Korekta Croona",
+    "sub": "korekta \u00b7 Croon (2002)",
+    "est": 0.7801468619047162,
+    "lo": 0.6780517369716154,
+    "hi": 0.8699357348709162,
+    "se": 0.04913994509825322,
+    "point_valid": true,
+    "n_valid": 500,
+    "valid_share": 1.0,
+    "rejected": {},
+    "ci_available": true,
+    "low_valid_share": false,
+    "delta": -1.393032308182742e-09,
+    "corrects_error": true,
+    "cross_loadings": false,
+    "agrees": true
+   },
+   {
+    "id": "single",
+    "label": "Pojedynczy wska\u017anik z korekt\u0105 \u03b1",
+    "sub": "korekta \u00b7 wariancja b\u0142\u0119du = (1 \u2212 \u03b1)\u00b7\u03c3\u00b2",
+    "est": 0.7586509430974321,
+    "lo": 0.6618169340777194,
+    "hi": 0.8564191615059181,
+    "se": 0.05102674402947397,
+    "point_valid": true,
+    "n_valid": 500,
+    "valid_share": 1.0,
+    "rejected": {},
+    "ci_available": true,
+    "low_valid_share": false,
+    "delta": -0.02755368368928307,
+    "corrects_error": true,
+    "cross_loadings": false,
+    "agrees": true
+   },
+   {
+    "id": "sam",
+    "label": "SAM (lokalny)",
+    "sub": "latentne \u00b7 najpierw pomiar, potem struktura",
+    "est": 0.7733181411880891,
+    "lo": 0.6618776474881078,
+    "hi": 0.8628012173876017,
+    "se": 0.051081369319711585,
+    "point_valid": true,
+    "n_valid": 500,
+    "valid_share": 1.0,
+    "rejected": {},
+    "ci_available": true,
+    "low_valid_share": false,
+    "delta": -0.008753123453207312,
+    "corrects_error": true,
+    "cross_loadings": false,
+    "agrees": true
+   },
+   {
+    "id": "esem",
+    "label": "Przybli\u017cenie ESEM",
+    "sub": "rotacja target rozwi\u0105zania ML \u00b7 \u0142adunki krzy\u017cowe dopuszczone",
+    "est": 0.692225692074836,
+    "lo": 0.5617401052315137,
+    "hi": 0.7844672225016803,
+    "se": 0.05616510909057391,
+    "point_valid": true,
+    "n_valid": 500,
+    "valid_share": 1.0,
+    "rejected": {},
+    "ci_available": true,
+    "low_valid_share": false,
+    "delta": -0.11269823040691954,
+    "corrects_error": true,
+    "cross_loadings": true,
+    "agrees": true
+   },
+   {
+    "id": "sem",
+    "label": "SEM \u0142\u0105czny",
+    "sub": "latentne \u00b7 pomiar i struktura szacowane razem w modelu zredukowanym",
+    "est": 0.780146862991486,
+    "lo": 0.6780517424530362,
+    "hi": 0.8699357322392166,
+    "se": 0.04913994501577132,
+    "point_valid": true,
+    "n_valid": 500,
+    "valid_share": 1.0,
+    "rejected": {},
+    "ci_available": true,
+    "low_valid_share": false,
+    "delta": 0.0,
+    "corrects_error": true,
+    "cross_loadings": false,
+    "agrees": true
+   }
+  ],
+  "spread": 0.19218290586686648,
+  "underestimate": -0.16692894937720845,
+  "share_measurement": 0.8349376558584805,
+  "rule": "diagnostic",
+  "errors": 0,
+  "reduced_model": true,
+  "agree": 6,
+  "waterfall": [
+   {
+    "label": "\u015arednie pozycji",
+    "value": 0.6499177667923922,
+    "kind": "start"
+   },
+   {
+    "label": "Pojedynczy wska\u017anik \u2212 \u015brednie",
+    "value": 0.10873317630503987,
+    "kind": "step"
+   },
+   {
+    "label": "SAM \u2212 pojedynczy wska\u017anik",
+    "value": 0.014667198090656974,
+    "kind": "step"
+   },
+   {
+    "label": "SEM \u0142\u0105czny \u2212 SAM",
+    "value": 0.006828721803396887,
+    "kind": "step"
+   },
+   {
+    "label": "SEM \u0142\u0105czny",
+    "value": 0.780146862991486,
+    "kind": "end"
+   },
+   {
+    "label": "ESEM (przybli\u017cenie) \u2212 SEM \u0142\u0105czny",
+    "value": -0.08792117091664997,
+    "kind": "aside"
+   }
+  ],
+  "recommended": null,
+  "reasons": [
+   "Diagnostyka: N = 250 < 300. Przy ma\u0142ych pr\u00f3bach rozwi\u0105zania SEM \u0142\u0105cznego cz\u0119\u015bciej bywaj\u0105 niezbie\u017cne lub niedopuszczalne; sprawd\u017a liczb\u0119 dopuszczalnych losowa\u0144 i por\u00f3wnaj wynik z SAM.",
+   "Diagnostyka: przybli\u017cenie ESEM r\u00f3\u017cni si\u0119 od SEM \u0142\u0105cznego o -0,09, a najwi\u0119kszy \u0142adunek krzy\u017cowy wynosi 0,23 - sprawd\u017a, czy \u0142adunki krzy\u017cowe maj\u0105 uzasadnienie merytoryczne.",
+   "SEMplex nie wskazuje najlepszego podej\u015bcia: SEM \u0142\u0105czny jest punktem odniesienia na wykresie, a r\u00f3\u017cnice opisuj\u0105 wra\u017cliwo\u015b\u0107 wyniku na reprezentacj\u0119 konstrukt\u00f3w."
+  ],
+  "n": 250,
+  "alpha": {
+   "SAT": 0.8942951879313618,
+   "LOY": 0.8206385643938777
+  },
+  "mean_alpha": 0.8574668761626197,
+  "cfa_fit": {
+   "chi2": 46.553754901518474,
+   "df": 19,
+   "pvalue": 0.00041357573993952985,
+   "cfi": 0.9765582706380531,
+   "tli": 0.9654542935718678,
+   "rmsea": 0.07616292080522409,
+   "rmsea_lo": 0.048677366046016114,
+   "rmsea_hi": 0.10416406756940372,
+   "pclose": 0.05777274809203825,
+   "srmr": 0.04557617117618898,
+   "aic": 7624.920880869966,
+   "bic": 7684.785716473624,
+   "abic": 7630.894260241745,
+   "loglik": -3795.460440434983,
+   "npar": 17,
+   "chi2_base": 1203.4147689396455,
+   "df_base": 28,
+   "n": 250
+  },
+  "sem_fit": {
+   "chi2": 46.55375490151581,
+   "df": 19,
+   "pvalue": 0.00041357573993989094,
+   "cfi": 0.9765582706380554,
+   "tli": 0.9654542935718711,
+   "rmsea": 0.07616292080522041,
+   "rmsea_lo": 0.048677366046011895,
+   "rmsea_hi": 0.10416406756940032,
+   "pclose": 0.0577727480920639,
+   "srmr": 0.04557617226245693,
+   "aic": 7624.920880869963,
+   "bic": 7684.7857164736215,
+   "abic": 7630.894260241742,
+   "loglik": -3795.4604404349816,
+   "npar": 17,
+   "chi2_base": 1203.4147689396455,
+   "df_base": 28,
+   "n": 250
+  },
+  "esem_max_cross": 0.23432487178095107,
+  "R": 500,
+  "R_done": 500,
+  "R_ok": 500,
+  "pred_r": 0.0,
+  "collinear": false,
+  "seed": 1,
+  "y": "LOY",
+  "xs": [
+   "SAT"
+  ],
+  "x": "SAT",
+  "syntax": "SAT =~ sat1 + sat2 + sat3 + sat4\nLOY =~ loy1 + loy2 + loy3 + loy4\nLOY ~ SAT"
+ }
+}
