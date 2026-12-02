@@ -134,7 +134,7 @@ def test_cli_version_and_errors(tmp_path):
     r = _cli("--version")
     assert r.returncode == 0 and "semplex 2." in r.stdout
     r = _cli("fit", os.path.join(FIX, "hs_school.csv"), "--model", os.path.join(FIX, "hs_model.lav"), "--group", "nope")
-    assert r.returncode == 2 and "model error" in r.stderr
+    assert r.returncode == 2 and "model error" in r.stderr and "grouping variable" in r.stderr and "nope" in r.stderr
 
 
 def test_cli_fit_and_invariance_json(tmp_path):

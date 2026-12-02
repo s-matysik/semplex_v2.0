@@ -15,6 +15,7 @@ import numpy as np
 import pandas as pd
 
 from . import __version__
+from . import i18n as I18N
 from . import lik as L
 from . import sem as S
 
@@ -105,6 +106,12 @@ def cmd_invariance(a):
 
 
 def main(argv=None):
+    I18N.set_lang("en")  # messages of the engine in English (the browser application chooses its own language)
+    for stream in (sys.stdout, sys.stderr):  # the same output on every platform, whatever the console code page
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
     ap = argparse.ArgumentParser(prog="semplex", description="SEMplex engine: CFA/SEM with FIML, MLR and measurement invariance.")
     ap.add_argument("--version", action="version", version=f"semplex {__version__}")
     sub = ap.add_subparsers(dest="cmd", required=True)
