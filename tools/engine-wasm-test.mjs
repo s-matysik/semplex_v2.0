@@ -1,7 +1,8 @@
 /* WebAssembly engine test: runs the real public/engine/worker.js with Pyodide in Node
    and compares results against a recording from CPython (tests/fixtures/engine.json).
    Requires a local copy of Pyodide:  node tools/engine-wasm-test.mjs <pyodide_folder>
-   (folder with pyodide.mjs, pyodide.asm.wasm, python_stdlib.zip, pyodide-lock.json and numpy/scipy/pandas wheels). */
+   (folder with pyodide.mjs, pyodide.asm.wasm, python_stdlib.zip, pyodide-lock.json and numpy/scipy/pandas wheels).
+   Version 2 checks (MLR + FIML, invariance ladder) compare with tests/fixtures/wasm_v2.json recorded by tools/record_wasm_v2.py. */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -98,11 +99,32 @@ const tcm = Date.now();
 const cmp = await job('compare', { y: 'LOY', xs: ['SAT', 'TRU'], R: 20 }, 10, [0, 1]);
 const tCmp = (Date.now() - tcm) / 1000;
 check('porównanie podejść', cmp[0].rows.every((r, i) => close(r.est, FIX['job:compare'][0].rows[i].est, 1e-3)), cmp[0].rows.map((r) => r.id + '=' + r.est.toFixed(3)).join(' '));
+
+// version 2: MLR + FIML and the invariance ladder in WebAssembly against the CPython reference (tools/record_wasm_v2.py)
+const V2 = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests', 'fixtures', 'wasm_v2.json'), 'utf8'));
+const rc = (a, b, tol = 1e-6) => a !== null && a !== undefined && Math.abs(a - b) <= tol * Math.max(1, Math.abs(b));
+const KEYS = ['chi2', 'chi2_scaled', 'cfi_scaled', 'tli_scaled', 'rmsea_scaled', 'srmr'];
+const tm = Date.now();
+const fm = await call('fit', { syntax: cfa, estimator: 'MLR', part: 'cfa', missing: 'fiml' });
+const tMlr = (Date.now() - tm) / 1000;
+check('v2: MLR + FIML, miary dopasowania', fm.n === V2.fit.n && fm.fit.df === V2.fit.df && KEYS.every((k) => rc(fm.fit[k], V2.fit[k])), KEYS.map((k) => `${k} ${fm.fit[k]} vs ${V2.fit[k]}`).join('; '));
+const ld = fm.params.filter((p) => p.op === '=~');
+const dEst = Math.max(...ld.map((p, i) => Math.abs(p.est - V2.loadings[i].est) / Math.max(1, Math.abs(V2.loadings[i].est))));
+const dSe = Math.max(...ld.map((p, i) => Math.abs(p.se - V2.loadings[i].se) / Math.max(1e-3, Math.abs(V2.loadings[i].se))));
+check('v2: MLR + FIML, ładunki i błędy standardowe', ld.length === V2.loadings.length && dEst < 1e-5 && dSe < 1e-4, `${ld.length} ładunków; maks. różnica względna: oszacowania ${dEst.toExponential(2)}, błędy standardowe ${dSe.toExponential(2)}`);
+const ti = Date.now();
+const iv = await call('invariance', { syntax: cfa, group: 'plec', estimator: 'MLR', missing: 'fiml', proposals: 'flagged' });
+const tInv = (Date.now() - ti) / 1000;
+check('v2: drabina inwariancji, poziomy', JSON.stringify(iv.levels) === JSON.stringify(V2.inv.levels), JSON.stringify(iv.levels));
+check('v2: drabina inwariancji, dopasowanie na poziomach', V2.inv.levels.every((lv) => KEYS.every((k) => rc(iv.fits[lv].fit[k], V2.inv.fits[lv][k], 1e-5)) && iv.fits[lv].fit.npar === V2.inv.fits[lv].npar), '');
+check('v2: drabina inwariancji, testy różnic Δχ² i ΔCFI', iv.steps.length === V2.inv.steps.length && iv.steps.every((s, i) => rc(s.dchi2, V2.inv.steps[i].dchi2, 1e-5) && s.ddf === V2.inv.steps[i].ddf && rc(s.p, V2.inv.steps[i].p, 1e-5) && rc(s.dcfi, V2.inv.steps[i].dcfi, 1e-5) && s.flag_cfi === V2.inv.steps[i].flag_cfi), iv.steps.map((s) => `${s.to}: ${s.dchi2}`).join('; '));
+check('v2: średnie latentne', iv.latent_means.length === V2.inv.latent_means.length && iv.latent_means.every((r, i) => r.lhs === V2.inv.latent_means[i].lhs && rc(r.est, V2.inv.latent_means[i].est, 1e-5)), `${iv.latent_means.length}`);
 const tAll = (Date.now() - t1) / 1000;
 
 for (const r of results) console.log(`${r.ok ? 'OK  ' : 'BŁĄD'} ${r.name}${r.ok ? '' : '  - ' + (r.detail || '')}`);
+console.log(`\nv2, maks. różnica WebAssembly - CPython: ładunki ${dEst.toExponential(2)}, błędy standardowe ${dSe.toExponential(2)}`);
 console.log(`\nPyodide ${versions.pyodide} · numpy ${versions.numpy} · scipy ${versions.scipy} · pandas ${versions.pandas}`);
-console.log(`Czasy [s]: start ${tReady.toFixed(1)} · EFA ${tEfa.toFixed(1)} · CFA ${tCfa.toFixed(2)} · bootstrap 30 ${tBoot.toFixed(1)} · porównanie 20×7 ${tCmp.toFixed(1)} · cała ścieżka ${tAll.toFixed(1)}`);
+console.log(`Czasy [s]: start ${tReady.toFixed(1)} · EFA ${tEfa.toFixed(1)} · CFA ${tCfa.toFixed(2)} · bootstrap 30 ${tBoot.toFixed(1)} · porównanie 20×7 ${tCmp.toFixed(1)} · MLR+FIML CFA ${tMlr.toFixed(1)} · drabina inwariancji 4 poziomy ${tInv.toFixed(1)} · cała ścieżka ${tAll.toFixed(1)}`);
 const failed = results.filter((r) => !r.ok).length;
 console.log(`${results.length - failed}/${results.length} kontroli przeszło.`);
 process.exit(failed ? 1 : 0);

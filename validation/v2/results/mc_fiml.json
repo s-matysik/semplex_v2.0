@@ -1,0 +1,172 @@
+{
+ "design": {
+  "N": 300,
+  "beta_std": 0.4,
+  "loadings": [
+   0.8,
+   0.7,
+   0.75,
+   0.65
+  ],
+  "conditions": [
+   [
+    "MCAR",
+    0.15
+   ],
+   [
+    "MCAR",
+    0.4
+   ],
+   [
+    "MAR",
+    0.15
+   ],
+   [
+    "MAR",
+    0.4
+   ]
+  ],
+  "seed": 20261201,
+  "a_mar": {
+   "0.15": -2.370743906770395,
+   "0.4": -0.5723401226651067
+  }
+ },
+ "table": [
+  {
+   "mechanism": "MCAR",
+   "missing_rate": 0.15,
+   "method": "listwise",
+   "reps": 500,
+   "converged_admissible": 500,
+   "mean_n_used": 156.428,
+   "beta_mean": 0.39823456749682223,
+   "bias_pct": -0.4413581257944471,
+   "empirical_sd": 0.07940363797685744,
+   "mean_se": 0.08347290864410359,
+   "rmse": 0.07934383782270174,
+   "coverage95": 0.958,
+   "load_bias": 0.0006910836068860782
+  },
+  {
+   "mechanism": "MCAR",
+   "missing_rate": 0.15,
+   "method": "fiml",
+   "reps": 500,
+   "converged_admissible": 500,
+   "mean_n_used": 300.0,
+   "beta_mean": 0.39671258736905224,
+   "bias_pct": -0.8218531577369459,
+   "empirical_sd": 0.06129346766138298,
+   "mean_se": 0.06171955803971286,
+   "rmse": 0.061320326820779446,
+   "coverage95": 0.952,
+   "load_bias": 2.2574320028057038e-05
+  },
+  {
+   "mechanism": "MCAR",
+   "missing_rate": 0.4,
+   "method": "listwise",
+   "reps": 500,
+   "converged_admissible": 484,
+   "mean_n_used": 38.784,
+   "beta_mean": 0.3900533001736138,
+   "bias_pct": -2.48667495659656,
+   "empirical_sd": 0.18299526254548057,
+   "mean_se": 0.16181029100606006,
+   "rmse": 0.18307652603535543,
+   "coverage95": 0.9008264462809917,
+   "load_bias": -0.0010707229995809975
+  },
+  {
+   "mechanism": "MCAR",
+   "missing_rate": 0.4,
+   "method": "fiml",
+   "reps": 500,
+   "converged_admissible": 500,
+   "mean_n_used": 300.0,
+   "beta_mean": 0.39664539036593444,
+   "bias_pct": -0.8386524085163966,
+   "empirical_sd": 0.06253033247377862,
+   "mean_se": 0.06331378805899066,
+   "rmse": 0.06255777969301418,
+   "coverage95": 0.952,
+   "load_bias": 0.00014957317634478606
+  },
+  {
+   "mechanism": "MAR",
+   "missing_rate": 0.15,
+   "method": "listwise",
+   "reps": 500,
+   "converged_admissible": 500,
+   "mean_n_used": 172.86,
+   "beta_mean": 0.3532741169803804,
+   "bias_pct": -11.6814707549049,
+   "empirical_sd": 0.0873165003300665,
+   "mean_se": 0.08571889415670614,
+   "rmse": 0.09895570236926166,
+   "coverage95": 0.928,
+   "load_bias": -0.03526254402559126
+  },
+  {
+   "mechanism": "MAR",
+   "missing_rate": 0.15,
+   "method": "fiml",
+   "reps": 500,
+   "converged_admissible": 500,
+   "mean_n_used": 300.0,
+   "beta_mean": 0.3970449718141044,
+   "bias_pct": -0.7387570464739007,
+   "empirical_sd": 0.06105027225682122,
+   "mean_se": 0.06175376344640854,
+   "rmse": 0.06106073748920962,
+   "coverage95": 0.944,
+   "load_bias": -9.782875596353602e-05
+  },
+  {
+   "mechanism": "MAR",
+   "missing_rate": 0.4,
+   "method": "listwise",
+   "reps": 500,
+   "converged_admissible": 493,
+   "mean_n_used": 61.492,
+   "beta_mean": 0.31537928965936923,
+   "bias_pct": -21.1551775851577,
+   "empirical_sd": 0.1614026350023895,
+   "mean_se": 0.14723090764051672,
+   "rmse": 0.18209512295359567,
+   "coverage95": 0.9026369168356998,
+   "load_bias": -0.06082939053200265
+  },
+  {
+   "mechanism": "MAR",
+   "missing_rate": 0.4,
+   "method": "fiml",
+   "reps": 500,
+   "converged_admissible": 500,
+   "mean_n_used": 300.0,
+   "beta_mean": 0.3968109278993436,
+   "bias_pct": -0.7972680251641107,
+   "empirical_sd": 0.06302204355975383,
+   "mean_se": 0.06338902665772071,
+   "rmse": 0.06303970652978803,
+   "coverage95": 0.95,
+   "load_bias": -5.402387983166612e-05
+  },
+  {
+   "mechanism": "COMPLETE",
+   "missing_rate": 0.0,
+   "method": "complete",
+   "reps": 500,
+   "converged_admissible": 500,
+   "mean_n_used": 300.0,
+   "beta_mean": 0.39708835279234406,
+   "bias_pct": -0.7279118019139913,
+   "empirical_sd": 0.06006764687347719,
+   "mean_se": 0.060658121776598246,
+   "rmse": 0.060078146159620906,
+   "coverage95": 0.94,
+   "load_bias": -7.731722741477487e-05
+  }
+ ]
+}

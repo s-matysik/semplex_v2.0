@@ -5,7 +5,6 @@ import { Head, Screen } from '../ui.jsx';
 import { t, lazy } from '../i18n/index.js';
 
 const PLAN = lazy(() => ({
-  groups: { release: 'v1', what: t("Inwariancja pomiarowa (konfiguracyjna, metryczna, skalarna, ścisła), porównanie średnich latentnych i alignment."), now: ['stats', t("Szybkie porównania średnich skal (test t Welcha, ANOVA) są w module Opisowe i testy.")] },
   power: { release: 'v1', what: t("Moc i wielkość próby z symulacji Monte Carlo dla modelu SEM, krzywe mocy i dynamiczne progi dopasowania (DFI)."), now: ['sem', t("Model, dla którego policzysz moc, przygotujesz w edytorze SEM.")] },
   pls: { release: 'v1', what: t("PLS-SEM z bootstrapem, Q²predict, IPMA (ważność i wykonanie) oraz NCA (warunki konieczne)."), now: ['bridge', t("Porównanie podejść już dziś zestawia SEM, SAM, ESEM i regresję na sumach.")] },
   ml: { release: 'v2', what: t("Modele wielopoziomowe: ICC, efekt schematu, losowe stałe i nachylenia, wielopoziomowa CFA."), now: ['data', t("Zmienną grupującą (np. oddział) zaimportujesz już teraz jako nominalną.")] },

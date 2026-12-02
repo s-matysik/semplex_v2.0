@@ -43,7 +43,9 @@ export const RULES = lazy(() => ({
 }));
 
 /* FitIndex set for the CFA/SEM result; MLM estimator → scaled values. */
-export function fitIndices(fit, scaled) {
+export const isScaled = (estimator) => estimator === 'MLM' || estimator === 'MLR';
+
+export function fitIndices(fit, scaled, estimator) {
   const s = scaled && fit.chi2_scaled != null;
   const v = (k) => (s && fit[k + '_scaled'] != null ? fit[k + '_scaled'] : fit[k]);
   const chi = s ? fit.chi2_scaled : fit.chi2;
@@ -51,7 +53,7 @@ export function fitIndices(fit, scaled) {
   const ratio = fit.df > 0 ? chi / fit.df : null;
   const out = [
     { key: 'chi', label: 'χ²/df', value: ratio == null ? '-' : format.num(ratio, 2), verdict: ratio == null ? undefined : ratio <= 3 ? 'good' : ratio <= 5 ? 'ok' : 'poor',
-      threshold: '≤ 3', source: `χ²(${fit.df}) = ${format.num(chi, 2)}; ${pTxt(p)}${s ? t(" · Satorra–Bentler") : ''}` },
+      threshold: '≤ 3', source: `χ²(${fit.df}) = ${format.num(chi, 2)}; ${pTxt(p)}${s ? (estimator === 'MLR' ? t(" · Yuan-Bentler") : t(" · Satorra–Bentler")) : ''}` },
   ];
   ['cfi', 'tli', 'rmsea', 'srmr'].forEach((k) => {
     if (k === 'tli') return;
@@ -93,4 +95,5 @@ export function fitSentence(fit, scaled, lang = 'pl') {
 export const ESTIMATORS = lazy(() => ([
   { value: 'ML', label: 'ML', hint: t("Największa wiarygodność; zakłada normalność wielowymiarową.") },
   { value: 'MLM', label: t("MLM (Satorra–Bentler)"), hint: t("Odporne błędy i skalowane χ²; zalecane przy skośnych pozycjach Likerta.") },
+  { value: 'MLR', label: t("MLR (Huber-White, Yuan-Bentler)"), hint: t("Odporne błędy standardowe i skalowane χ² także przy brakach danych (FIML); wyniki punktowe jak w ML.") },
 ]));

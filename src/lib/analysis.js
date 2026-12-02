@@ -28,7 +28,7 @@ export function partLabel(part, info) {
 export async function runFit(module, syntax, { part, estimator, mi = true } = {}) {
   const s = getState();
   if (part !== 'all') await ensureSplit();
-  const res = await engine.call('fit', { syntax, estimator: estimator || s.estimator, part: part || partFor('cfa'), mi });
+  const res = await engine.call('fit', { syntax, estimator: estimator || s.estimator, part: part || partFor('cfa'), missing: s.missing || 'listwise', mi });
   setResult(module, res);
   return res;
 }

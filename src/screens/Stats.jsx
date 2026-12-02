@@ -73,6 +73,7 @@ export default function StatsScreen() {
                     <Verdict level={nonNormal ? 'ok' : 'good'}>{nonNormal ? t("normalność odrzucona") : t("brak podstaw do odrzucenia normalności")}</Verdict>
                     <RadioGroup label={t("Estymator dla CFA i SEM")} value={estimator} onChange={chooseEstimator} options={[
                       { value: 'MLM', label: t("MLM (Satorra–Bentler)"), hint: t("Odporne błędy standardowe i skalowane χ². Wyniki punktowe jak w ML."), badge: recommended === 'MLM' ? <Badge tone="brand">{t("zalecany")}</Badge> : undefined },
+                      { value: 'MLR', label: t("MLR (Huber-White, Yuan-Bentler)"), hint: t("Odporne błędy standardowe i skalowane χ², także przy FIML. Wyniki punktowe jak w ML.") },
                       { value: 'ML', label: 'ML', hint: t("Zakłada normalność wielowymiarową; przy jej braku zaniża błędy i zawyża χ²."), badge: recommended === 'ML' ? <Badge tone="brand">{t("zalecany")}</Badge> : undefined },
                     ]} />
                   </div>

@@ -127,24 +127,27 @@ export function cfaSyntaxFromScales(scales, skip = []) {
    and sample subset selection), so the code does not need to repeat data preparation. */
 export const ANALYSIS_FILE = 'semplex_dane_analityczne.csv';
 export function codeSnippets(syntax, { estimator = 'ML', part, seed = 1, kind = 'cfa', bootstrap, version = '', missing = 'listwise' } = {}) {
-  const est = estimator === 'MLM' ? 'MLM' : 'ML';
+  const est = ['MLM', 'MLR'].includes(estimator) ? estimator : 'ML';
   const fn = kind === 'sem' ? 'sem' : 'cfa';
   const em = missing === 'em';
+  const fiml = missing === 'fiml';
   const head = t("SEMplex {0}; dane: {1}{2}", { 0: version, 1: ANALYSIS_FILE, 2: part ? t(" (część próby „{0}”, podział losowy z ziarnem {1})", { 0: part, 1: seed }) : '' })
     + (em ? `\n# Uwaga: w SEMplex użyto kowariancji z algorytmu EM (dwuetapowo). Plik zawiera dane z brakami;\n# missing = "fiml" w lavaan to inna metoda (pełna informacja) i da nieco inne wyniki.` : '');
+  const useLik = est === 'MLR' || fiml;
+  const pyImport = useLik ? 'from semplex import lik' : 'from semplex.sem import fit_model, param_table';
+  const pyFit = useLik
+    ? `fit = lik.fit(model, dane, estimator="${est}", missing="${fiml ? 'fiml' : 'listwise'}")\nprint(fit.fit)                      # χ², CFI, TLI, RMSEA [90% CI], SRMR (wartości skalowane: klucze *_scaled)\nfor r in lik.param_rows(fit):\n    print(r["lhs"], r["op"], r["rhs"], round(r["est"], 3), round(r["se"], 3), round(r["std"], 3))`
+    : `fit = fit_model(model, data=dane, estimator="${est}", mi=True)\nprint(fit.fit)                      # χ², CFI, TLI, RMSEA [90% CI], SRMR\nfor r in param_table(fit):\n    print(r["lhs"], r["op"], r["rhs"], round(r["est"], 3), round(r["std"], 3))`;
   const py = `# ${head}
 # Silnik SEMplex: folder public/engine/semplex z repozytorium (ten sam kod, który liczy w przeglądarce)
 import pandas as pd
-from semplex.sem import fit_model, param_table
+${pyImport}
 
 dane = pd.read_csv("${ANALYSIS_FILE}").drop(columns=["row_id"])${em ? t("\n# fit_model liczy na kompletnych przypadkach; tryb EM interfejsu odpowiada semplex.api.fit(..., missing=\"em\")") : ''}
 model = """
 ${syntax.trim()}
 """
-fit = fit_model(model, data=dane, estimator="${est}", mi=True)
-print(fit.fit)                      # χ², CFI, TLI, RMSEA [90% CI], SRMR
-for r in param_table(fit):
-    print(r["lhs"], r["op"], r["rhs"], round(r["est"], 3), round(r["std"], 3))${bootstrap ? `\n# bootstrap: semplex.sem.bootstrap(model, dane, R=${bootstrap}, seed=${seed})` : ''}
+${pyFit}${bootstrap ? `\n# bootstrap: semplex.sem.bootstrap(model, dane, R=${bootstrap}, seed=${seed})` : ''}
 `;
   const lav = `# ${head}
 library(lavaan)
@@ -154,9 +157,45 @@ dane$row_id <- NULL
 model <- '
 ${syntax.trim()}
 '
-fit <- ${fn}(model, data = dane, estimator = "${est}"${em ? t(", missing = \"fiml\"") : ''})
+fit <- ${fn}(model, data = dane, estimator = "${est}"${fiml || em ? ', missing = "fiml"' : ''})
 summary(fit, fit.measures = TRUE, standardized = TRUE, rsquare = TRUE)
 modindices(fit, sort. = TRUE, maximum.number = 10)${bootstrap ? `\n# bootstrap (inny generator liczb losowych niż w SEMplex): set.seed(${seed}); fit_b <- ${fn}(model, data = dane, se = "bootstrap", bootstrap = ${bootstrap})` : ''}
+`;
+  return { python: py, lavaan: lav };
+}
+
+/* Code for the invariance ladder (group comparison): the same engine in Python and the equivalent lavaan models. */
+export function groupSnippets(syntax, { group, estimator = 'MLR', missing = 'listwise', partial = [], version = '' } = {}) {
+  const est = ['MLM', 'MLR'].includes(estimator) ? estimator : 'ML';
+  const fiml = missing === 'fiml';
+  const par = partial || [];
+  const head = t("SEMplex {0}; dane: {1}, zmienna grupująca: {2}", { 0: version, 1: ANALYSIS_FILE, 2: group });
+  const py = `# ${head}
+import pandas as pd
+from semplex import lik
+
+dane = pd.read_csv("${ANALYSIS_FILE}")   # ${t("zawiera kolumnę grupującą")} "${group}"
+model = """
+${syntax.trim()}
+"""
+res = lik.invariance(model, dane, "${group}", estimator="${est}", missing="${fiml ? 'fiml' : 'listwise'}"${par.length ? `,\n                    partial=[${par.map((x) => `"${x}"`).join(', ')}]` : ''})
+for lv, f in res["fits"].items():
+    print(lv, f["fit"])             # ${t("wskaźniki skalowane: klucze *_scaled (MLM, MLR)")}
+for s in res["steps"]:
+    print(s["from"], "->", s["to"], round(s["dchi2"], 2), s["ddf"], round(s["p"], 4), round(s["dcfi"], 4), round(s["drmsea"], 4))
+`;
+  const lav = `# ${head}
+library(lavaan)
+
+dane <- read.csv("${ANALYSIS_FILE}")
+model <- '
+${syntax.trim()}
+'
+eq <- list(configural = NULL, metric = "loadings", scalar = c("loadings", "intercepts"), strict = c("loadings", "intercepts", "residuals"))
+fits <- lapply(eq, function(e) cfa(model, data = dane, group = "${group}", estimator = "${est}", meanstructure = TRUE${fiml ? ', missing = "fiml"' : ''},
+                                   group.equal = if (is.null(e)) character(0) else e${par.length ? `,\n                                   group.partial = c(${par.map((x) => `"${x}"`).join(', ')})` : ''}))
+lavTestLRT(fits$configural, fits$metric, fits$scalar, fits$strict${est === 'ML' ? '' : ', method = "satorra.bentler.2001"'})
+sapply(fits, fitMeasures, fit.measures = c("chisq", "df", "cfi", "rmsea", "srmr"${est === 'ML' ? '' : ', "cfi.scaled", "rmsea.scaled"'}))
 `;
   return { python: py, lavaan: lav };
 }

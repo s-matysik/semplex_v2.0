@@ -5,10 +5,12 @@ import {
 } from 'semplex-ui';
 import { useStore, setState, getState, engine, setResult, runEngineJob, logDecision, toast, markStale, revertDecision, withDependents } from '../store.js';
 import { Head, Screen, NeedData, EngineErrorView, useRun, Loading, StaleNote, SeedBadge } from '../ui.jsx';
-import { fitIndices, overallFit, fitSentence, n2, n3, pTxt, int, grade, RULES, ESTIMATORS } from '../lib/fit.js';
+import { fitIndices, overallFit, fitSentence, n2, n3, pTxt, int, grade, RULES, ESTIMATORS, isScaled } from '../lib/fit.js';
 import { ensureSplit, scaleMap } from '../lib/analysis.js';
 import { cfaSyntaxFromScales, pathDiagramFromFit, codeSnippets, copyText, download, ANALYSIS_FILE } from '../lib/model.js';
 import { t } from '../i18n/index.js';
+
+const MISSING_LABEL = { listwise: 'listwise', fiml: 'FIML', em: 'EM' };
 
 /* Shared view of model results (CFA and SEM). */
 export function useModelRunner(module) {
@@ -17,7 +19,7 @@ export function useModelRunner(module) {
     return run(async () => {
       const p = part || (getState().split.use ? 'cfa' : 'all');
       if (p !== 'all') await ensureSplit();
-      const res = await engine.call('fit', { syntax, estimator: getState().estimator, part: p, missing: missing || 'listwise', mi: true });
+      const res = await engine.call('fit', { syntax, estimator: getState().estimator, part: p, missing: missing || getState().missing || 'listwise', mi: true });
       setResult(module, res);
       setState((s) => ({ results: Object.assign({}, s.results, { [module + t("Boot")]: s.results[module + t("Boot")] ? Object.assign({}, s.results[module + t("Boot")], { stale: true }) : undefined }) }));
       return res;
@@ -59,13 +61,13 @@ export function CollinearityNote({ res }) {
 }
 
 export function FitBlock({ res }) {
-  const scaled = res.estimator === 'MLM';
-  const fits = fitIndices(res.fit, scaled);
+  const scaled = isScaled(res.estimator);
+  const fits = fitIndices(res.fit, scaled, res.estimator);
   return <div className="fits">{fits.map(({ key, ...f }) => <FitIndex key={key} {...f} digits={3} />)}</div>;
 }
 
 export function fitInterpretation(res) {
-  const scaled = res.estimator === 'MLM';
+  const scaled = isScaled(res.estimator);
   const tone = overallFit(res.fit, scaled);
   const f = res.fit;
   const cfi = scaled && f.cfi_scaled != null ? f.cfi_scaled : f.cfi, rmsea = scaled && f.rmsea_scaled != null ? f.rmsea_scaled : f.rmsea;
@@ -119,7 +121,8 @@ export default function CfaScreen() {
   const mode = useStore((s) => s.mode);
   const [text, setText] = useState(syntax);
   const [tab, setTab] = useState('load');
-  const [missing, setMissing] = useState('listwise');
+  const missing = useStore((s) => s.missing);
+  const setMissing = (v) => setState({ missing: v });
   const [cmp, setCmp] = useState(null);
   const { fit, running, error, setError, run } = useModelRunner('cfa');
 
@@ -189,7 +192,7 @@ export default function CfaScreen() {
   return (
     <Screen>
       <Head eyebrow={t("Konfirmacyjna analiza czynnikowa")} title={r ? t("Model {0}-czynnikowy", { 0: Object.keys(scales).length }) : t("Potwierdź strukturę czynnikową")}
-        meta={r ? [<Badge key="n">n = {int(r.n)} ({r.part === 'cfa' ? t("część CFA") : t("cała próba")})</Badge>, <Badge key="e">{r.estimator}{r.missing_mode === 'em' ? t(" · EM") : t(" · listwise")}</Badge>,
+        meta={r ? [<Badge key="n">n = {int(r.n)} ({r.part === 'cfa' ? t("część CFA") : t("cała próba")})</Badge>, <Badge key="e">{r.estimator}{r.missing_mode === 'em' ? t(" · EM") : r.missing_mode === 'fiml' ? t(" · FIML") : t(" · listwise")}</Badge>,
           bootOk ? <SeedBadge key="s" seed={boot.value.seed} R={boot.value.ok} /> : null,
           <Badge key="i" tone={r.converged ? 'good' : 'poor'} icon={r.converged ? 'good' : 'poor'}>{r.converged ? t("zbieżny · df = {0}", { 0: r.df }) : t("brak zbieżności")}</Badge>].filter(Boolean) : []}>
         <Button variant="secondary" icon="shuffle" disabled={!r} onClick={() => run(runBoot)}>{t("Bootstrap CI")}</Button>
@@ -217,8 +220,8 @@ export default function CfaScreen() {
             <Field label={t("Estymator")} hint={(ESTIMATORS.find((e) => e.value === estimator) || {}).hint}>
               <Select value={estimator} onChange={(e) => { const before = estimator; setState({ estimator: e.target.value }); markStale(withDependents(['cfa', 'sem'])); logDecision({ module: 'CFA', moduleIcon: 'cfa', kind: 'change', action: t("Estymator {0} → {1}", { 0: before, 1: e.target.value }), undo: { type: 'estimator', before } }); }} options={ESTIMATORS} />
             </Field>
-            <Field label={t("Braki danych")} hint={missing === 'em' ? t("Kowariancja z algorytmu EM, estymator ML, N = osoby z co najmniej jedną odpowiedzią. To nie jest FIML: błędy standardowe i testy w tym trybie nie są zwalidowane - traktuj je ostrożnie.") : t("Usuwa respondentów z jakimkolwiek brakiem w pozycjach modelu.")}>
-              <Select value={missing} onChange={(e) => { const before = missing, to = e.target.value; setMissing(to); logDecision({ module: 'CFA', moduleIcon: 'cfa', kind: 'change', action: t("Braki danych: {0} → {1}", { 0: before === 'em' ? 'EM' : 'listwise', 1: to === 'em' ? 'EM' : 'listwise' }), reason: to === 'em' ? t("Kowariancja z algorytmu EM; tryb niezwalidowany.") : t("Tylko kompletne przypadki.") }); fit(text, { missing: to }); }} options={[{ value: 'listwise', label: t("tylko kompletne (listwise)") }, { value: 'em', label: t("EM (kowariancja)") }]} />
+            <Field label={t("Braki danych")} hint={missing === 'fiml' ? t("FIML: wiarygodność z wszystkimi dostępnymi odpowiedziami każdej osoby (N = osoby z co najmniej jedną odpowiedzią). Zakłada, że braki są losowe po uwzględnieniu zmiennych modelu (MAR); błędy standardowe z informacji obserwowanej, przy MLR odporne.") : missing === 'em' ? t("Kowariancja z algorytmu EM, estymator ML, N = osoby z co najmniej jedną odpowiedzią. To nie jest FIML: błędy standardowe i testy w tym trybie nie są zwalidowane - traktuj je ostrożnie.") : t("Usuwa respondentów z jakimkolwiek brakiem w pozycjach modelu.")}>
+              <Select value={missing} onChange={(e) => { const before = missing, to = e.target.value; setMissing(to); markStale(withDependents(['cfa', 'sem'])); logDecision({ module: 'CFA', moduleIcon: 'cfa', kind: 'change', action: t("Braki danych: {0} → {1}", { 0: MISSING_LABEL[before], 1: MISSING_LABEL[to] }), reason: to === 'fiml' ? t("FIML: wszystkie dostępne odpowiedzi; założenie MAR.") : to === 'em' ? t("Kowariancja z algorytmu EM; tryb niezwalidowany.") : t("Tylko kompletne przypadki."), undo: { type: 'missing', before } }); fit(text, { missing: to }); }} options={[{ value: 'listwise', label: t("tylko kompletne (listwise)") }, { value: 'fiml', label: t("FIML (pełna informacja)") }, { value: 'em', label: t("EM (kowariancja)") }]} />
             </Field>
           </div>
         </Panel>
@@ -228,7 +231,7 @@ export default function CfaScreen() {
         <>
           <FitBlock res={r} />
           <Interpretation tone={interp.tone} title={interp.title} source={t("Progi: Hu i Bentler (1999)")}
-            actions={<Button size="sm" variant="ghost" icon="copy" onClick={() => copyText(fitSentence(r.fit, r.estimator === 'MLM', 'en')).then(() => toast(t("Skopiowano zdanie APA.")))}>{t("Kopiuj APA")}</Button>}>
+            actions={<Button size="sm" variant="ghost" icon="copy" onClick={() => copyText(fitSentence(r.fit, isScaled(r.estimator), 'en')).then(() => toast(t("Skopiowano zdanie APA.")))}>{t("Kopiuj APA")}</Button>}>
             {interp.text} {t("Ładunki standaryzowane: od")} <b>{n2(Math.min(...lams))}</b> {t("do")} <b>{n2(Math.max(...lams))}</b>.{highPhi.length ? t(" Korelacja czynników {0} przekracza 0,85 - skale mogą mierzyć to samo.", { 0: highPhi.map((x) => x.rel.replace(' ~~ ', '–') + ' = ' + n2(x.r)).join(', ') }) : ''}
           </Interpretation>
           <div className="cols">

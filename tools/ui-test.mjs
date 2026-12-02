@@ -121,9 +121,10 @@ const flow = [
   ['bridge', 'Czy wynik zależy od metody', 'Porównaj 7 podejść'],
   ['report', 'Wyniki', null],
   ['log', 'Dziennik decyzji', null],
-  ['groups', 'wydaniu v1', null],
+  ['groups', 'Czy skale mierzą to samo w grupach', 'Uruchom drabinę inwariancji'],
   ['ml', 'wydaniu v2', null],
 ];
+win.__semplex.setState({ groups: { group: 'plec', estimator: 'MLR', partial: [] } });
 for (const [m, expect, action] of flow) {
   win.__semplex.go(m);
   await until(() => text().includes(L(expect)), 2500);
@@ -146,6 +147,12 @@ for (const tpl of [['Szablon 7', 'Indeks moderowanej mediacji'], ['Szablon 14', 
 // comparison: switching the predictor
 win.__semplex.go('bridge'); await sleep(200); click(L('Dodaj predyktor')); await sleep(50); click(L('Porównaj 7 podejść')); await until(() => text().includes(L('TRU → LOY')), 2000);
 check('porównanie · drugi predyktor', click(L('TRU → LOY')) && (await until(() => text().includes(L('Efekt TRU → LOY')), 1500)), text().slice(0, 200));
+// group comparison (invariance ladder): results, change table, release proposals, latent means, code export
+win.__semplex.go('groups'); await sleep(200);
+click(L('Uruchom drabinę inwariancji')); await until(() => text().includes(L('Zmiany między poziomami')), 2500);
+check('porównanie grup · tabele zmian', text().includes(L('Zmiany między poziomami')) && text().includes(L('Dopasowanie na poziomach')), text().slice(0, 300));
+check('porównanie grup · kandydaci do uwolnienia', text().includes(L('Kandydaci do uwolnienia')) && !!S().results.groups && S().results.groups.value.levels.length === 4, text().slice(0, 200));
+check('porównanie grup · średnie latentne i kod', text().includes(L('Średnie latentne względem pierwszej grupy')) && text().includes('lik.invariance'), text().slice(0, 200));
 // report and log with content
 win.__semplex.go('report'); await sleep(300);
 check('raport zawiera tabele', $$('.report table').length >= 2, String($$('.report table').length));

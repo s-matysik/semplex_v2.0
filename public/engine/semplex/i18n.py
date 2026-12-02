@@ -89,6 +89,22 @@ EN = {
     "{p0:.1f} s na pozycję": "{p0:.1f} s per item",
     "Średnie pozycji": "Item means",
     "„{p0}” nie jest poprawną nazwą zmiennej.": "“{p0}” is not a valid variable name.",
+    "Nie rozpoznano parametru „{p0}” w liście parametrów swobodnych.": "The parameter “{p0}” in the list of freed parameters was not recognised.",
+    "Nieznany typ ograniczenia równości: {p0}.": "Unknown equality-constraint type: {p0}.",
+    "Nieobsługiwany estymator: {p0}.": "Unsupported estimator: {p0}.",
+    "Pominięto {p0} wierszy bez żadnej obserwacji w grupie {p1}.": "{p0} rows without any observed value were skipped in group {p1}.",
+    "MLM wymaga danych kompletnych; użyto MLR.": "MLM requires complete data; MLR was used.",
+    "Grupa ma mniej niż 3 obserwacje.": "A group has fewer than 3 observations.",
+    "Pominięto {p0} wierszy z brakiem wartości zmiennej grupującej.": "{p0} rows with a missing value of the grouping variable were skipped.",
+    "Zmienna {p0} ma mniej niż dwie obserwacje{p1}.": "Variable {p0} has fewer than two observations{p1}.",
+    "Zmienna {p0} jest stała{p1}.": "Variable {p0} is constant{p1}.",
+    " w grupie {p1}": " in group {p1}",
+    "Wyraz wolny (1) może wystąpić tylko po operatorze ~.": "An intercept (1) can only follow the operator ~.",
+    "Nieznany poziom inwariancji: {p0}.": "Unknown invariance level: {p0}.",
+    "Zmienna grupująca „{p0}” nie występuje w danych.": "The grouping variable “{p0}” is not in the data.",
+    "Zmienna grupująca musi mieć co najmniej dwie wartości.": "The grouping variable must have at least two values.",
+    "Zmienna grupująca ma {p0} wartości; wybierz zmienną o najwyżej 12 grupach.": "The grouping variable has {p0} values; choose a variable with at most 12 groups.",
+    "Indeksy modyfikacji nie są dostępne przy FIML.": "Modification indices are not available with FIML.",
 }
 
 

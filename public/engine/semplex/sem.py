@@ -4,6 +4,8 @@ solution, defined effects, modification indices, and bootstrap.
 
 Conventions consistent with lavaan (default cfa()/sem()): sample covariance matrix with divisor N,
 T = N * F_ML, first loading fixed to 1, free covariances of exogenous variables.
+Version 2: a Spec can carry a mean structure (matrix M of intercepts and latent means, `y ~ 1` syntax); the
+likelihood with means, FIML, MLR and multigroup estimation live in lik.py and reuse the algebra of this module.
 MIT license. From-scratch implementation.
 """
 import math
@@ -21,8 +23,11 @@ class ModelError(Exception):
 
 # --------------------------------------------------------------------------- specyfikacja
 class Spec:
-    def __init__(self, text, observed_available, std_lv=False):
-        p = syntax.parse(text)
+    def __init__(self, text, observed_available, std_lv=False, meanstructure=False, latent_means_free=False, exo_cov=True):
+        self.meanstructure = bool(meanstructure)
+        self.latent_means_free = bool(latent_means_free)
+        self.exo_cov = bool(exo_cov)
+        p = syntax.parse(text, meanstructure=self.meanstructure)
         if p["errors"]:
             e = p["errors"][0]
             raise ModelError(I18N.T("Wiersz {p0}: {p1}", p0=e['line'], p1=e['message']))
@@ -39,6 +44,9 @@ class Spec:
                 for v in (t["lhs"], t["rhs"]):
                     if v not in names:
                         names.append(v)
+        for t in p.get("intercepts", []):
+            if t["lhs"] not in names:
+                names.append(t["lhs"])
         obs = [v for v in names if v not in lvs]
         missing = [v for v in obs if v not in observed_available]
         if missing:
@@ -107,15 +115,29 @@ class Spec:
         for a in range(len(exo)):
             for b in range(a + 1, len(exo)):
                 i, j = idx[exo[a]], idx[exo[b]]
-                if ("S", min(i, j), max(i, j)) not in seen:
+                if self.exo_cov and ("S", min(i, j), max(i, j)) not in seen:
                     add("S", i, j, "~~", exo[a], exo[b], {})
         # residual covariances of pure dependent variables (only on the left side of ~)
         pure_y = [v for v in self.vars if v in lhs_reg and v not in rhs_reg and v not in indicators]
         for a in range(len(pure_y)):
             for b in range(a + 1, len(pure_y)):
                 i, j = idx[pure_y[a]], idx[pure_y[b]]
-                if ("S", min(i, j), max(i, j)) not in seen:
+                if self.exo_cov and ("S", min(i, j), max(i, j)) not in seen:
                     add("S", i, j, "~~", pure_y[a], pure_y[b], {})
+        # mean structure: intercepts of endogenous variables, means of exogenous observed variables (free) and
+        # latent means (fixed at 0 unless written as `F ~ 1` or released for groups 2.. by the multigroup builder)
+        if self.meanstructure:
+            given = {}
+            for t in P.get("intercepts", []):
+                given[t["lhs"]] = {k: t[k] for k in ("label", "fixed", "free", "start") if k in t}
+            for v in self.vars:
+                i = idx[v]
+                if v in self.lat:
+                    free_default = self.latent_means_free or v in given
+                    mods = given.get(v, {})
+                    add("M", i, 0, "~1", v, "1", mods, default_free=free_default, default_value=0.0)
+                else:
+                    add("M", i, 0, "~1", v, "1", given.get(v, {}), default_free=True, default_value=None)
 
         # mapping of free parameters (shared labels = equality constraint)
         free_index, labels = {}, {}
@@ -147,6 +169,8 @@ class Spec:
         A = np.zeros((self.m, self.m))
         S = np.zeros((self.m, self.m))
         for prm in self.params:
+            if prm["mat"] == "M":
+                continue
             v = theta[prm["k"]] if prm["k"] is not None else prm["value"]
             if prm["mat"] == "A":
                 A[prm["i"], prm["j"]] = v
@@ -155,8 +179,20 @@ class Spec:
                 S[prm["j"], prm["i"]] = v
         return A, S
 
+    def mvec(self, theta):
+        """Vector of intercepts and latent means (length m); zeros without a mean structure."""
+        m = np.zeros(self.m)
+        for prm in self.params:
+            if prm["mat"] == "M":
+                m[prm["i"]] = theta[prm["k"]] if prm["k"] is not None else prm["value"]
+        return m
+
+    def moments(self):
+        """Number of sample moments: covariances (and means with a mean structure)."""
+        return self.p * (self.p + 1) // 2 + (self.p if self.meanstructure else 0)
+
     def df(self):
-        return self.p * (self.p + 1) // 2 - self.q
+        return self.moments() - self.q
 
 
 def _mods_to_fields(mods, default_free, default_value):
@@ -198,7 +234,7 @@ def _fml(spec, theta, Sobs, logdetS):
     g = np.zeros(spec.q)
     for prm in spec.params:
         k = prm["k"]
-        if k is None:
+        if k is None or prm["mat"] == "M":
             continue
         i, j = prm["i"], prm["j"]
         if prm["mat"] == "A":
@@ -217,7 +253,7 @@ def dsigma(spec, theta):
     D = np.zeros((spec.q, spec.p, spec.p))
     for prm in spec.params:
         k = prm["k"]
-        if k is None:
+        if k is None or prm["mat"] == "M":
             continue
         i, j = prm["i"], prm["j"]
         if prm["mat"] == "A":
@@ -250,7 +286,33 @@ def candidate_dsigma(spec, theta, cands):
 
 
 # --------------------------------------------------------------------------- starting values
-def start_values(spec, Sobs):
+def implied_mu(spec, theta):
+    """Model-implied means of the observed variables: F (I - A)^-1 m."""
+    A, _ = spec.matrices(theta)
+    B = np.linalg.inv(np.eye(spec.m) - A)
+    return spec.F @ B @ spec.mvec(theta)
+
+
+def dmu(spec, theta):
+    """Derivatives of the implied means with respect to the free parameters: array (q, p)."""
+    A, _ = spec.matrices(theta)
+    B = np.linalg.inv(np.eye(spec.m) - A)
+    FB = spec.F @ B
+    Bm = B @ spec.mvec(theta)
+    D = np.zeros((spec.q, spec.p))
+    for prm in spec.params:
+        k = prm["k"]
+        if k is None:
+            continue
+        i, j = prm["i"], prm["j"]
+        if prm["mat"] == "M":
+            D[k] += FB[:, i]
+        elif prm["mat"] == "A":
+            D[k] += FB[:, i] * Bm[j]
+    return D
+
+
+def start_values(spec, Sobs, means=None):
     th = np.zeros(spec.q)
     set_ = np.zeros(spec.q, bool)
     obs_i = {v: i for i, v in enumerate(spec.obs)}
@@ -296,6 +358,9 @@ def start_values(spec, Sobs):
             continue
         if prm.get("start") is not None:
             th[k] = prm["start"]
+        elif prm["mat"] == "M":
+            v = prm["lhs"]
+            th[k] = float(means[obs_i[v]]) if (means is not None and v in obs_i) else 0.0
         elif prm["mat"] == "A" and prm["op"] == "=~":
             th[k] = lam.get((prm["lhs"], prm["rhs"]), 1.0)
         elif prm["mat"] == "A":
@@ -494,7 +559,9 @@ def standardized(spec, theta):
     for prm in spec.params:
         i, j = prm["i"], prm["j"]
         v = theta[prm["k"]] if prm["k"] is not None else prm["value"]
-        if prm["mat"] == "A":
+        if prm["mat"] == "M":
+            out.append(v / sd[i])   # standardized intercept or latent mean (lavaan std.all convention)
+        elif prm["mat"] == "A":
             out.append(v * sd[j] / sd[i])
         elif i == j:
             out.append(v / (sd[i] * sd[j]))
