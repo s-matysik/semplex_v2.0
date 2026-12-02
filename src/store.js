@@ -28,6 +28,8 @@ const initial = {
   changes: [],            // data changes: {id, kind: 'reverse'|'exclude', ...}
   split: { use: true, seed: 1, strata: '', frac: 0.5, info: null },
   estimator: 'MLM',
+  missing: 'listwise',     // handling of missing data in CFA and SEM: listwise | fiml | em
+  groups: { group: '', estimator: 'MLR', partial: [] },   // settings of the group comparison (invariance) module
   results: {},            // module -> { value, at, stale }
   syntax: { cfa: '', sem: '' },
   efaSkip: [],            // items omitted in CFA
@@ -97,7 +99,7 @@ export function markStale(modules) {
 /* Result dependencies: changing a module also invalidates its bootstrap and modules that depend on it. */
 const DEPENDENTS = {
   stats: [], rel: ['relBoot'], efa: ['efaStab'], cfa: ['cfaBoot', 'compare', 'sem', 'semBoot'], sem: ['semBoot'],
-  med: [], bridge: [], compare: [],
+  med: [], bridge: [], compare: [], groups: [],
 };
 export function withDependents(mods) {
   const out = new Set();
@@ -105,7 +107,7 @@ export function withDependents(mods) {
   mods.forEach(add);
   return Array.from(out);
 }
-export const DOWNSTREAM = withDependents(['stats', 'rel', 'efa', 'cfa', 'sem', 'med', 'bridge', 'compare']);
+export const DOWNSTREAM = withDependents(['stats', 'rel', 'efa', 'cfa', 'sem', 'med', 'bridge', 'compare', 'groups']);
 
 /* ---------- decision log ---------- */
 export function logDecision(entry) {
@@ -150,6 +152,12 @@ export async function revertDecision(id) {
   } else if (u.type === 'estimator') {
     setState({ estimator: u.before });
     markStale(withDependents(['cfa', 'sem']));
+  } else if (u.type === 'missing') {
+    setState({ missing: u.before });
+    markStale(withDependents(['cfa', 'sem']));
+  } else if (u.type === 'groupsPartial') {
+    setState((s) => ({ groups: Object.assign({}, s.groups, { partial: u.before }) }));
+    markStale(['groups']);
   } else if (u.type === 'scales') {
     const sc = {}, names = {};
     u.before.forEach((x) => { sc[x.id] = x.items; names[x.id] = x.name; });

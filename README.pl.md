@@ -8,6 +8,20 @@ Interfejs jest dostępny po polsku i po angielsku: przełącznik **PL / EN** w g
 
 Aplikacja jest w pełni statyczna, więc działa na **GitHub Pages** albo na dowolnym hostingu plików (Netlify, Cloudflare Pages, serwer uczelniany).
 
+## Co nowego w wersji 2.0
+
+Wersja 2.0 dotyczy dwóch sytuacji, które w badaniach ankietowych zdarzają się stale: respondentów, którzy pominęli część pozycji, i grup, które trzeba porównać.
+
+| Nowość w 2.0 | Co robi |
+|---|---|
+| FIML | metoda największej wiarygodności z pełną informacją dla CFA i SEM przy brakach danych: wykorzystuje każdą dostępną odpowiedź każdego respondenta (założenie: braki losowe po uwzględnieniu zmiennych modelu); liczba obserwacji to liczba osób z co najmniej jedną odpowiedzią |
+| Struktura średnich | wyrazy wolne i średnie latentne w składni lavaan (`x1 ~ 1`, `F ~ 1`); modele ze strukturą średnich działają we wszystkich estymatorach |
+| MLR | największa wiarygodność z odpornymi błędami standardowymi Hubera i White'a i skalowaną statystyką testową Yuana i Bentlera (lavaan `estimator = "MLR"`), z brakami danych i bez nich |
+| Porównanie grup | ekran, który w v1 był zapowiedzią, uruchamia teraz drabinę inwariancji pomiarowej między wartościami zmiennej grupującej: modele konfiguracyjny, metryczny, skalarny i ścisły dopasowywane kolejno; skalowane testy różnic Satorry i Bentlera (2001); sygnały ΔCFI, ΔRMSEA i ΔSRMR (Cheung i Rensvold, 2002; Chen, 2007); testy punktowe, które porządkują ograniczenia równości możliwe do uwolnienia (inwariancja częściowa, zapisywana w dzienniku decyzji); średnie latentne; kod w Pythonie i lavaan |
+| Pakiet Pythona | silnik instaluje się poleceniem `pip install .` i ma wiersz poleceń, `semplex fit` i `semplex invariance`; to ten sam kod, który działa w przeglądarce |
+
+Drabina raportuje, ale nie wybiera poziomu. Progi zmian są umowne i zależą od liczby grup, liczebności grup i modelu (McNeish, 2026), więc ekran pokazuje statystyki zmian obok sygnałów, a decyzję zostawia badaczowi. Liczby są w sekcji Walidacja.
+
 ## Moduły
 
 | Moduł | Co robi |
@@ -16,16 +30,30 @@ Aplikacja jest w pełni statyczna, więc działa na **GitHub Pages** albo na dow
 | Opisowe i testy | M, SD, skośność, kurtoza, mini-rozkłady; macierz korelacji Pearsona/Spearmana; test Mardii z wyborem estymatora; test t Welcha z g Hedgesa, ANOVA |
 | Rzetelność i trafność | ω McDonalda (z jednoczynnikowej CFA) i α Cronbacha z CI Feldta lub bootstrap; analiza pozycji „bez tej pozycji”; CR, AVE, MSV, Fornell–Larcker, HTMT |
 | EFA | korelacje polichoryczne lub Pearsona; KMO, Bartlett; minres, ML, PAF; rotacje oblimin, geomin, promax, varimax, quartimax; konsensus 9 kryteriów liczby czynników (m.in. analiza równoległa, MAP, Hull, BIC); stabilność ładunków z bootstrapu; podział próby EFA/CFA z ziarnem i warstwowaniem; model CFA z rozwiązania jednym przyciskiem |
-| CFA | składnia lavaan z kontrolą identyfikowalności; estymatory ML i MLM (Satorra–Bentler); χ², CFI, TLI, RMSEA z 90% CI, SRMR z progami i źródłami; ładunki z CI (delta lub bootstrap); przypadki Heywooda; indeksy modyfikacji z propozycją „Dodaj”; porównanie modeli (skalowane Δχ² tylko przy potwierdzonym zagnieżdżeniu, te same zmienne i wiersze; ΔCFI, AIC, BIC); diagram ścieżek (SVG); kod Python i lavaan |
+| CFA | składnia lavaan z kontrolą identyfikowalności i strukturą średnich (`~ 1`); estymatory ML, MLM (Satorra-Bentler) i MLR (błędy standardowe Hubera i White'a, skalowany test Yuana i Bentlera); FIML przy brakach danych (v2.0); χ², CFI, TLI, RMSEA z 90% CI, SRMR z progami i źródłami; ładunki z CI (delta lub bootstrap); przypadki Heywooda; indeksy modyfikacji z propozycją „Dodaj”; porównanie modeli (skalowane Δχ² tylko przy potwierdzonym zagnieżdżeniu, te same zmienne i wiersze; ΔCFI, AIC, BIC); diagram ścieżek (SVG); kod Python i lavaan |
 | SEM - edytor modelu | płótno modelu zsynchronizowane ze składnią w obie strony, przeciąganie zmiennych z danych, cofanie/ponawianie; ścieżki, R², efekty zdefiniowane (`:=`) z bootstrapem |
 | Mediacja i moderacja | szablony PROCESS 4 (na zmiennych latentnych albo średnich), 7 i 14 (moderowana mediacja, ścieżka a albo b) oraz 1 (moderacja z obszarem Johnsona–Neymana); szablon 58 w wydaniu v1 |
+| Porównanie grup (v2.0) | drabina inwariancji pomiarowej (konfiguracyjna, metryczna, skalarna, ścisła) między wartościami zmiennej grupującej, dla modeli CFA i SEM w składni lavaan; ML, MLM albo MLR z usuwaniem niepełnych przypadków lub FIML; skalowane testy różnic χ² (Satorra i Bentler 2001); sygnały ΔCFI, ΔRMSEA, ΔSRMR ze źródłami; propozycje uwolnienia ograniczeń z testów punktowych, stosowane pojedynczo i zapisywane w dzienniku; średnie latentne; tabele dopasowania i parametrów; kod Pythona i lavaan z danymi analitycznymi |
 | Porównanie podejść | ten sam efekt w 7 podejściach: średnie pozycji, wyniki czynnikowe, korekta Croona, pojedynczy wskaźnik z korektą α, SAM lokalny, przybliżenie ESEM (rotacja target), SEM łączny; przedziały bootstrap z liczbą odrzuconych losowań; wykres leśny, kolejne różnice (opisowo), sugestia heurystyczna i akapit do Metod (PL/EN) |
 | Raport | sekcja Wyniki po polsku albo w APA 7 po angielsku z tabelami; eksport HTML, Word (.doc), druk/PDF |
-| Dziennik decyzji | obsługiwane zmiany danych i modelu (odwrócenia, wykluczenia, skale, propozycje EFA, modyfikacje z MI, tryb braków w CFA, uruchomienia EFA z ziarnem) z uzasadnieniem i skutkiem; notatki badacza; cofanie z listą modułów do przeliczenia; eksport CSV i JSON |
+| Dziennik decyzji | obsługiwane zmiany danych i modelu (odwrócenia, wykluczenia, skale, propozycje EFA, modyfikacje z MI, tryb braków w CFA, uwolnienia ograniczeń równości w drabinie inwariancji, uruchomienia EFA z ziarnem) z uzasadnieniem i skutkiem; notatki badacza; cofanie z listą modułów do przeliczenia; eksport CSV i JSON |
 
-Moduły Porównanie grup, Moc i wielkość próby, PLS-SEM/IPMA/NCA (v1) i Modele wielopoziomowe (v2) mają w interfejsie ekran zapowiedzi, zgodnie ze specyfikacją wydań.
+Moduły Moc i wielkość próby, PLS-SEM/IPMA/NCA (v1) i Modele wielopoziomowe (v2) mają w interfejsie ekran zapowiedzi, zgodnie ze specyfikacją wydań.
 
 Wspólne dla wszystkich ekranów: przełącznik Prosty / Zaawansowany / Kod, paleta poleceń (Ctrl K), motyw jasny i ciemny, zadania w tle z postępem i anulowaniem, zapis i odczyt projektu `.sxp` (Ctrl S), inspektor przechodzący w szufladę poniżej 1280 px.
+
+## Pakiet Pythona i wiersz poleceń
+
+Silnik z `public/engine/semplex/` jest zwykłym pakietem Pythona (numpy, scipy, pandas; Python 3.10 lub nowszy), więc analizy z aplikacji można powtórzyć w skryptach i na serwerze:
+
+```bash
+pip install .                         # z katalogu głównego repozytorium; ".[xlsx]" dodaje wczytywanie Excela
+semplex --version
+semplex fit dane.csv --model model.lav --estimator MLR --missing fiml
+semplex invariance dane.csv --model model.lav --group szkola --estimator MLR --missing fiml --json drabina.json
+```
+
+`model.lav` zawiera model w składni lavaan (`=~`, `~`, `~~`, `:=`, `~ 1`). `semplex invariance` wypisuje dopasowanie na każdym poziomie, statystyki zmian z sygnałami Chena i Cheunga-Rensvolda, kandydatów do uwolnienia z testów punktowych i średnie latentne, a pełny wynik zapisuje do JSON. W Pythonie: `from semplex import lik; res = lik.invariance(model, df, "szkola", estimator="MLR", missing="fiml")`. Pakiet nie jest opublikowany w PyPI; instaluje się go z repozytorium.
 
 ## Uruchomienie lokalne
 
@@ -64,6 +92,8 @@ przeglądarka
             └── silnik SEMplex (Python)    public/engine/semplex/
                   syntax.py    parser składni lavaan (=~, ~, ~~, :=, etykiety, wartości stałe)
                   sem.py       model RAM, ML z gradientem analitycznym, MLM (Satorra–Bentler), dopasowanie, MI, bootstrap
+                  lik.py       wersja 2: struktura średnich, FIML, MLR (Yuan-Bentler), modele wielogrupowe, drabina inwariancji, testy punktowe
+                  cli.py       wiersz poleceń (`semplex fit`, `semplex invariance`)
                   efa.py       korelacje polichoryczne, ekstrakcja, rotacje GPA, kryteria liczby czynników
                   data.py      import, typy, braki, dane osobowe, nieuważni, MCAR, EM
                   measure.py   opisowe, Mardia, testy grup, ω, α, CR, AVE, HTMT
@@ -80,11 +110,11 @@ Budowanie (`tools/build.mjs`) używa esbuild-wasm w jednym procesie Node, bez bi
 
 | Polecenie | Co sprawdza |
 |---|---|
-| `npm run test:engine` | test różnicy χ² Satorry–Bentlera i diagnostyka współliniowości; zgodność z lavaan na zbiorach Holzinger–Swineford (CFA: χ² = 85,306, df = 24, CFI = 0,931, RMSEA = 0,092 [0,071; 0,114], SRMR = 0,065, ładunki i SE) i Political Democracy (SEM z kowariancjami reszt: χ² = 38,125, df = 35, ścieżki i SE); parser składni; EFA; ścieżkę API na danych przykładowych |
+| `npm run test:engine` | 56 testów. Wersja 2: zgodność z lavaan 0.7.2 dla FIML, MLR i inwariancji wielogrupowej (jedna grupa, 2 i 3 grupy, z brakami danych i bez), własności niewymagające wzorca (kolejność wierszy, etykiety grup, jednostki pomiaru, zdublowane dane, FIML = ML dla danych kompletnych), czytelne błędy dla danych nie do użycia, wiersz poleceń. Wersja 1: test różnicy χ² Satorry–Bentlera i diagnostyka współliniowości; zgodność z lavaan na zbiorach Holzinger–Swineford (CFA: χ² = 85,306, df = 24, CFI = 0,931, RMSEA = 0,092 [0,071; 0,114], SRMR = 0,065, ładunki i SE) i Political Democracy (SEM z kowariancjami reszt: χ² = 38,125, df = 35, ścieżki i SE); parser składni; EFA; ścieżkę API na danych przykładowych |
 | `npm run test:ui` (oraz `SX_LANG=en`) | zbudowaną aplikację w happy-dom, w wersji polskiej albo angielskiej: import przykładu, wszystkie moduły i główne przyciski, szablony mediacji, raport PL/EN, decyzja i jej cofnięcie - na nagranych odpowiedziach silnika (`tests/fixtures/engine.json`) |
-| `npm run test:wasm <folder_pyodide>` | prawdziwy `worker.js` z Pyodide w Node: wyniki w WebAssembly porównane z CPython (wymaga lokalnej kopii Pyodide 0.29.5 z kołami numpy, scipy, pandas) |
+| `npm run test:wasm <folder_pyodide>` | prawdziwy `worker.js` z Pyodide w Node: wyniki w WebAssembly porównane z CPython (wymaga lokalnej kopii Pyodide 0.29.5 z kołami numpy, scipy, pandas); kontrole wersji 2 (MLR + FIML, drabina inwariancji, średnie latentne) porównują z `tests/fixtures/wasm_v2.json`, nagranym przez `python tools/record_wasm_v2.py` |
 
-Czasy w WebAssembly (Node 20, Pyodide 0.29.5 z plików lokalnych, dane przykładowe N = 512): start silnika ok. 25 s (w przeglądarce dochodzi pierwsze pobranie ok. 25 MB, kolejne uruchomienia korzystają z pamięci podręcznej), CFA 0,1 s, EFA z konsensusem 2,3 s, bootstrap CFA ok. 0,06 s na próbę, porównanie podejść ok. 0,2 s na próbę bootstrap.
+Czasy w WebAssembly (Node 20, Pyodide 0.29.5 z numpy 2.2.5 i scipy 1.14.1 z plików lokalnych, dane przykładowe N = 512; wersja 2 mierzona na nieobciążonej maszynie z 8 wątkami): drabina inwariancji z MLR i FIML (cztery poziomy, dwie grupy, 12 wskaźników) trwa 21,5 s w WebAssembly i 13,5 s w CPython; jedna CFA z MLR i FIML 1,9 s; wyniki w WebAssembly różnią się od CPython o co najwyżej 5,4·10⁻¹¹ (błędy standardowe) w kontrolach wersji 2. Czasy wersji 1: start silnika ok. 25 s (w przeglądarce dochodzi pierwsze pobranie ok. 25 MB, kolejne uruchomienia korzystają z pamięci podręcznej), CFA 0,1 s, EFA z konsensusem 2,3 s, bootstrap CFA ok. 0,06 s na próbę, porównanie podejść ok. 0,2 s na próbę bootstrap.
 
 ## Walidacja (validation)
 
@@ -102,6 +132,18 @@ Wynik: największa znormalizowana różnica, liczona jako |SEMplex − referencj
 
 *English:* `validation/` reproduces the agreement study against lavaan, semTools and psych on the ECSI customer-satisfaction data and the Monte Carlo recovery study reported in the SEMplex software paper.
 
+### Wersja 2.0
+
+| Skrypt | Co robi |
+|---|---|
+| `Rscript validation/v2/lavaan_reference_v2.R` | wartości referencyjne z lavaan 0.7.2 i semTools 0.5.9 dla FIML, MLR i modeli wielogrupowych na danych Holzinger-Swineford (dwie szkoły), na tych samych danych z losowo dodanymi brakami i na syntetycznym zbiorze z trzema grupami; zapisuje `tests/fixtures/lavaan_v2.json` |
+| `python validation/v2/semplex_vs_lavaan_v2.py` | dopasowuje każdy przypadek ponownie i porównuje 8 214 wielkości (miary dopasowania, oszacowania z wyrazami wolnymi i średnimi latentnymi, błędy standardowe, oszacowania standaryzowane, testy różnic χ², testy punktowe) → `validation/v2/results/agreement_v2.json` |
+| `python validation/v2/fiml_monte_carlo.py` | FIML wobec usuwania niepełnych przypadków, model dwuczynnikowy ze ścieżką strukturalną (β = 0,40), N = 300, 500 replikacji, MCAR i MAR przy 15% i 40% (porcje liczone jako osobne procesy, patrz nagłówek skryptu) |
+| `python validation/v2/ladder_monte_carlo.py run 500 <porcja> <porcje>` i `... merge 500` | błąd I rodzaju i moc kroków drabiny inwariancji oraz wskazywanie różniącego się parametru przez testy punktowe; 7 scenariuszy x 500 replikacji, MLR, dane kompletne |
+| `Rscript validation/v2/bfi_example.R`, potem `python validation/v2/bfi_example.py` | inwariancja Neurotyczności i Ugodowości względem płci w `psych::bfi` (N = 2 800, z brakami) z FIML i z usuwaniem niepełnych przypadków; dane są czytane z zainstalowanego pakietu psych i nie są przechowywane w repozytorium |
+
+Wyniki (lavaan 0.7.2, semTools 0.5.9): największa znormalizowana różnica w 8 214 wielkościach wynosi 2,8·10⁻⁵ (mediana 1,1·10⁻⁷); porównanie z `lavTestScore` ograniczono do danych kompletnych, ponieważ lavaan liczy test punktowy z informacją oczekiwaną, a SEMplex przy FIML i MLR z informacją obserwowaną. Monte Carlo dla FIML (N = 300, 500 replikacji): przy 15% odpowiedzi brakujących losowo obciążenie standaryzowanej ścieżki wynosi -11,7% po usunięciu niepełnych przypadków i -0,7% z FIML (pokrycie przedziału 95%: 92,8% i 94,4%); przy 40% -21,2% i -0,8% (90,3% i 95,0%); przy MCAR oszacowania punktowe są prawie nieobciążone w obu metodach, ale usuwanie niepełnych przypadków zostawia średnio 39 respondentów przy 40% braków, a odchylenie standardowe oszacowania wynosi 0,183 wobec 0,063. Monte Carlo dla drabiny (dwie grupy, różni się jeden ładunek albo jeden wyraz wolny): przy inwariancji skalowany test różnicy χ² odrzucał przy α = 0,05 w 4,0% do 9,2% replikacji (najbardziej liberalny był krok ścisły w grupach o różnej liczebności), sygnał ΔCFI ≤ -0,010 w co najwyżej 1,6% przy 200 lub więcej respondentach w grupie i w 4,8% do 8,2% przy 100 w grupie; przy przesunięciu wyrazu wolnego o 0,30 test miał moc 0,83 (200 + 200) i 0,99 (400 + 400), przy różnicy ładunku 0,20 moc 0,43 i 0,68, a sygnał ΔCFI był znacznie mniej czuły (0,49 i 0,58; 0,17 i 0,04). Testy punktowe stawiały różniący się parametr na pierwszym miejscu w 74% do 100% replikacji. Wszystkie 3 500 drabin uzyskało zbieżność. Przykład z `psych::bfi` prowadzi do tego samego wniosku z FIML i z usuwaniem niepełnych przypadków (inwariancja metryczna potwierdzona, skalarna nie: ΔCFI = -0,025); bezwzględne dopasowanie jest tam słabe (CFI około 0,90), co jest cechą kwestionariusza, a nie oprogramowania.
+
 ## Dane przykładowe
 
 `public/samples/lojalnosc_2026.csv` - syntetyczny zbiór „Lojalność klientów 2026” (N = 524, 18 pozycji Likerta, skale SAT, LOY, TRU, VAL, pozycja odwrócona Q6, pozycja z ładunkiem krzyżowym Q16, 12 nieuważnych respondentów, kolumna e-mail do pokazania ochrony danych osobowych). Generator: `python tools/make_sample.py` (ziarno 2026).
@@ -110,9 +152,10 @@ Wynik: największa znormalizowana różnica, liczona jako |SEMplex − referencj
 
 Względem specyfikacji (`specyfikacja-semplex.md`) świadomie odłożono:
 
-- **Estymatory:** dostępne ML i MLM (Satorra–Bentler). MLR i WLSMV dla danych porządkowych nie są jeszcze zaimplementowane; dla pozycji Likerta zalecany jest MLM.
-- **Braki danych:** domyślnie przypadki kompletne (listwise). W CFA dostępny jest też tryb „EM (kowariancja)”: macierz kowariancji z algorytmu EM i estymacja ML z N obejmującym wszystkie częściowo obserwowane osoby. To nie jest FIML; błędy standardowe i testy w tym trybie nie zostały zwalidowane, więc traktuj je ostrożnie.
-- **Struktura średnich i ograniczenia:** model nie ma wyrazów wolnych (`~ 1`); ograniczenia równości i nierówności (`==`, `<`, `>`) są pomijane z ostrzeżeniem.
+- **Estymatory:** dostępne ML, MLM (Satorra-Bentler) i od wersji 2.0 MLR. WLSMV dla danych porządkowych nie jest zaimplementowane; pozycje Likerta są traktowane jako ilościowe, a zalecany jest MLM albo MLR.
+- **Braki danych:** domyślnie przypadki kompletne (listwise); od wersji 2.0 FIML jest dostępny w CFA, SEM i porównaniu grup i zakłada braki losowe po uwzględnieniu zmiennych modelu (nie da się tego sprawdzić na danych i FIML nie pomaga przy brakach nielosowych). Indeksy modyfikacji nie są dostępne przy FIML. Starszy tryb „EM (kowariancja)” w module CFA to nie FIML; błędy standardowe i testy w tym trybie nie zostały zwalidowane, więc traktuj je ostrożnie. Test Little’a pozostaje w module danych.
+- **Struktura średnich i ograniczenia:** wyrazy wolne i średnie latentne (`~ 1`) są obsługiwane od wersji 2.0, razem z ograniczeniami równości, które drabina inwariancji nakłada między grupami. Własne ograniczenia równości i nierówności (`==`, `<`, `>`) w składni modelu są nadal pomijane z ostrzeżeniem.
+- **Porównanie grup:** drabina porównuje do 12 grup zmiennej grupującej na wskaźnikach ilościowych (Likert traktowany jako ilościowy). Podaje statystyki zmian i propozycje z testów punktowych, ale nie wybiera poziomu inwariancji; sygnały ΔCFI, ΔRMSEA i ΔSRMR są umowne, a wyniki Monte Carlo powyżej pokazują, że sygnał ΔCFI jest znacznie mniej czuły niż skalowany test różnicy χ². Uwalnianie parametrów po obejrzeniu danych ma charakter eksploracyjny. Średnie latentne mają sens dopiero przy inwariancji skalarnej (przynajmniej częściowej). Wskaźniki porządkowe, więcej niż jeden poziom zagnieżdżenia i dane wielopoziomowe są poza zakresem.
 - **ESEM** w porównaniu podejść to rotacja target rozwiązania EFA z efektem z macierzy Φ (bez pełnej estymacji błędów ESEM); przedziały daje bootstrap.
 - **Pliki SPSS, Stata, SAS** - wydanie v1; zapisz dane jako CSV albo XLSX.
 - **Pierwsze uruchomienie** wymaga internetu: przeglądarka pobiera Pyodide i pakiety (ok. 25 MB) z cdn.jsdelivr.net, potem korzysta z pamięci podręcznej. Obsługa XLSX doinstalowuje openpyxl z PyPI przy pierwszym pliku Excel.

@@ -2,7 +2,7 @@
    Data arrives here from the browser tab and goes nowhere else - the network is only used to download the environment. */
 const PYODIDE_VERSION = '0.29.5';
 const PYODIDE_URL = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
-const FILES = ['__init__', 'syntax', 'sem', 'efa', 'data', 'measure', 'bridge', 'mediation', 'i18n', 'api'];
+const FILES = ['__init__', 'syntax', 'sem', 'lik', 'efa', 'data', 'measure', 'bridge', 'mediation', 'i18n', 'api'];
 
 let py = null;
 let callPy = null;

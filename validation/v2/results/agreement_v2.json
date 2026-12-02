@@ -1,0 +1,131 @@
+{
+ "lavaan": "0.7.2",
+ "semTools": "0.5.9",
+ "total_quantities": 8214,
+ "max_d": 2.7792316385886762e-05,
+ "median_d": 1.0643971659618501e-07,
+ "by_category": [
+  {
+   "category": "Fit statistics and indices",
+   "n": 666,
+   "max_d": 9.438016422473446e-07,
+   "median_d": 6.229350368869291e-12
+  },
+  {
+   "category": "Degrees of freedom and parameter counts",
+   "n": 90,
+   "max_d": 0.0,
+   "median_d": 0.0
+  },
+  {
+   "category": "Unstandardized estimates (incl. intercepts, latent means)",
+   "n": 2758,
+   "max_d": 2.7792316385886762e-05,
+   "median_d": 3.2442637193375035e-07
+  },
+  {
+   "category": "Standard errors",
+   "n": 2758,
+   "max_d": 1.860935218517268e-05,
+   "median_d": 3.881018035764572e-08
+  },
+  {
+   "category": "Standardized estimates",
+   "n": 1861,
+   "max_d": 1.1588215647839739e-05,
+   "median_d": 2.8898031423363335e-07
+  },
+  {
+   "category": "Chi-square difference tests (scaled for MLM and MLR)",
+   "n": 58,
+   "max_d": 1.2745441519605948e-05,
+   "median_d": 4.4145889374624936e-10
+  },
+  {
+   "category": "Latent means of groups 2 and 3",
+   "n": 8,
+   "max_d": 1.8404444971364953e-06,
+   "median_d": 1.483425296697205e-07
+  },
+  {
+   "category": "Score tests for releasing constraints (lavTestScore)",
+   "n": 15,
+   "max_d": 1.1668255107011342e-05,
+   "median_d": 8.807576026218018e-07
+  }
+ ],
+ "by_design": [
+  {
+   "design": "single group, ML, complete data",
+   "n": 95,
+   "max_d": 8.768276836956175e-07
+  },
+  {
+   "design": "single group, MLM, complete data",
+   "n": 101,
+   "max_d": 8.768276836956175e-07
+  },
+  {
+   "design": "single group, MLR, complete data",
+   "n": 101,
+   "max_d": 8.768276836956175e-07
+  },
+  {
+   "design": "single group, ML, FIML",
+   "n": 95,
+   "max_d": 1.3696591958922229e-06
+  },
+  {
+   "design": "single group, MLR, FIML",
+   "n": 101,
+   "max_d": 1.3696591958922229e-06
+  },
+  {
+   "design": "single group SEM with a path, ML, FIML",
+   "n": 81,
+   "max_d": 3.609054710640436e-07
+  },
+  {
+   "design": "single group SEM with a path, MLR, FIML",
+   "n": 87,
+   "max_d": 3.609054710640436e-07
+  },
+  {
+   "design": "2 groups, ML, complete data",
+   "n": 1459,
+   "max_d": 2.7792316385886762e-05
+  },
+  {
+   "design": "2 groups, MLM, complete data",
+   "n": 746,
+   "max_d": 1.4888125074466384e-05
+  },
+  {
+   "design": "2 groups, MLR, complete data",
+   "n": 746,
+   "max_d": 1.860935218517268e-05
+  },
+  {
+   "design": "2 groups, ML, FIML",
+   "n": 722,
+   "max_d": 5.83700739315703e-06
+  },
+  {
+   "design": "2 groups, MLR, FIML",
+   "n": 746,
+   "max_d": 5.83700739315703e-06
+  },
+  {
+   "design": "3 groups, ML, FIML",
+   "n": 1997,
+   "max_d": 7.892365132211587e-06
+  },
+  {
+   "design": "3 groups, MLR, FIML",
+   "n": 1137,
+   "max_d": 5.624214818089612e-06
+  }
+ ],
+ "seconds": 48.9,
+ "note": "d = |x_SEMplex - x_lavaan| / max(1, |x_lavaan|); the 1e-4 acceptance threshold of the version 1 article applies."
+}

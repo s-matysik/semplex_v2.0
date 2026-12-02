@@ -2,7 +2,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import { Panel, Button, Segmented, Checkbox, Interpretation, Badge, EmptyState, format } from 'semplex-ui';
 import { useStore, go, toast } from '../store.js';
 import { Head, Screen, NeedData } from '../ui.jsx';
-import { fitSentence } from '../lib/fit.js';
+import { fitSentence, isScaled } from '../lib/fit.js';
 import { download, copyText } from '../lib/model.js';
 import { methodsParagraph } from './Bridge.jsx';
 import { t as tr } from '../i18n/index.js';
@@ -50,11 +50,11 @@ export default function ReportScreen() {
     : `EFA (${efa.extraction}, ${efa.rotation} rotation, ${efa.corr} correlations) was conducted on ${efa.n} observations; KMO = ${F.b2(efa.kmo)}, Bartlett's χ²(${efa.bartlett.df}) = ${F.d2(efa.bartlett.chi2)}, ${F.p(efa.bartlett.p)}. ${efa.nf.agree} of ${efa.nf.criteria.length} retention criteria (including parallel analysis) suggested ${efa.nf.consensus} factors; a ${efa.k}-factor solution explaining ${format.num(100 * efa.total_explained, 1, { decimal: '.' })}% of variance was retained.${s.efaSkip.length ? ` Items ${s.efaSkip.join(', ')} were omitted from the CFA.` : ''}`}</p></section>);
 
   if (inc.cfa && cfa) {
-    const sc = cfa.estimator === 'MLM';
+    const sc = isScaled(cfa.estimator);
     const idx = {}; cfa.params.forEach((p) => { idx[p.lhs + p.op + p.rhs] = p; });
     sections.push(<section key="cfa"><h2>{t.meas}</h2><p>{pl
-      ? `Model pomiarowy (${Object.keys(cfa.scales_used).length} czynniki, estymator ${cfa.estimator}${sc ? ' z poprawką Satorry–Bentlera' : ''}, n = ${cfa.n}) dopasowano${s.split.use ? ' w części walidacyjnej' : ''}: ${fitSentence(cfa.fit, sc, 'pl')}. Standaryzowane ładunki wyniosły od ${F.d2(Math.min(...cfa.params.filter((p) => p.op === '=~').map((p) => p.std)))} do ${F.d2(Math.max(...cfa.params.filter((p) => p.op === '=~').map((p) => p.std)))} (Tabela 2).`
-      : `The measurement model (${Object.keys(cfa.scales_used).length} factors, ${cfa.estimator} estimator${sc ? ' with Satorra–Bentler correction' : ''}, n = ${cfa.n}) had the following fit: ${fitSentence(cfa.fit, sc, 'en')}. Standardized loadings ranged from ${F.b2(Math.min(...cfa.params.filter((p) => p.op === '=~').map((p) => p.std)))} to ${F.b2(Math.max(...cfa.params.filter((p) => p.op === '=~').map((p) => p.std)))} (Table 2).`}</p>
+      ? `Model pomiarowy (${Object.keys(cfa.scales_used).length} czynniki, estymator ${cfa.estimator}${sc ? (cfa.estimator === 'MLR' ? ' z poprawką Yuana-Bentlera' : ' z poprawką Satorry–Bentlera') : ''}, n = ${cfa.n}) dopasowano${s.split.use ? ' w części walidacyjnej' : ''}: ${fitSentence(cfa.fit, sc, 'pl')}. Standaryzowane ładunki wyniosły od ${F.d2(Math.min(...cfa.params.filter((p) => p.op === '=~').map((p) => p.std)))} do ${F.d2(Math.max(...cfa.params.filter((p) => p.op === '=~').map((p) => p.std)))} (Tabela 2).`
+      : `The measurement model (${Object.keys(cfa.scales_used).length} factors, ${cfa.estimator} estimator${sc ? (cfa.estimator === 'MLR' ? ' with Yuan-Bentler correction' : ' with Satorra–Bentler correction') : ''}, n = ${cfa.n}) had the following fit: ${fitSentence(cfa.fit, sc, 'en')}. Standardized loadings ranged from ${F.b2(Math.min(...cfa.params.filter((p) => p.op === '=~').map((p) => p.std)))} to ${F.b2(Math.max(...cfa.params.filter((p) => p.op === '=~').map((p) => p.std)))} (Table 2).`}</p>
       <table><caption>{t.tabLoad}</caption><thead><tr><th>{t.factor}</th><th>{t.item}</th><th>λ</th><th>SE</th></tr></thead>
         <tbody>{Object.entries(cfa.scales_used).flatMap(([f, its]) => its.map((it, i) => { const p = idx[f + '=~' + it]; return <tr key={f + it}><td>{i === 0 ? f : ''}</td><td>{it}</td><td>{F.b2(p.std)}</td><td>{F.b3(p.std_se)}</td></tr>; }))}</tbody></table></section>);
   }
@@ -68,8 +68,8 @@ export default function ReportScreen() {
     const paths = sem.params.filter((p) => p.op === '~');
     const r2 = Object.entries(sem.r2).filter(([k]) => sem.latent.includes(k) && paths.some((p) => p.lhs === k));
     sections.push(<section key="sem"><h2>{t.struct}</h2><p>{pl
-      ? `Dopasowanie modelu strukturalnego: ${fitSentence(sem.fit, sem.estimator === 'MLM', 'pl')}. ${paths.map((p) => `Ścieżka ${p.rhs} → ${p.lhs}: β = ${F.d2(p.std)}, ${F.p(p.p)}`).join('; ')}. ${r2.map(([k, x]) => `Model wyjaśnił ${format.num(100 * x, 0, NO)}% wariancji ${k}`).join(', ')}.`
-      : `Structural model fit: ${fitSentence(sem.fit, sem.estimator === 'MLM', 'en')}. ${paths.map((p) => `${p.rhs} → ${p.lhs}: β = ${F.b2(p.std)}, ${F.p(p.p)}`).join('; ')}. ${r2.map(([k, x]) => `The model explained ${format.num(100 * x, 0, NO)}% of variance in ${k}`).join(', ')}.`}</p>
+      ? `Dopasowanie modelu strukturalnego: ${fitSentence(sem.fit, isScaled(sem.estimator), 'pl')}. ${paths.map((p) => `Ścieżka ${p.rhs} → ${p.lhs}: β = ${F.d2(p.std)}, ${F.p(p.p)}`).join('; ')}. ${r2.map(([k, x]) => `Model wyjaśnił ${format.num(100 * x, 0, NO)}% wariancji ${k}`).join(', ')}.`
+      : `Structural model fit: ${fitSentence(sem.fit, isScaled(sem.estimator), 'en')}. ${paths.map((p) => `${p.rhs} → ${p.lhs}: β = ${F.b2(p.std)}, ${F.p(p.p)}`).join('; ')}. ${r2.map(([k, x]) => `The model explained ${format.num(100 * x, 0, NO)}% of variance in ${k}`).join(', ')}.`}</p>
       <table><caption>{t.tabPath}</caption><thead><tr><th>{t.path}</th><th>β</th><th>B</th><th>SE</th><th>p</th></tr></thead>
         <tbody>{paths.map((p) => <tr key={p.lhs + p.rhs}><td>{p.rhs} → {p.lhs}</td><td>{F.b2(p.std)}</td><td>{F.d3(p.est)}</td><td>{F.d3(p.se)}</td><td>{F.p(p.p).replace(/^p\s=?\s?/, '')}</td></tr>)}</tbody></table></section>);
   }

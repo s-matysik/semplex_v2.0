@@ -14,6 +14,7 @@ from . import __version__
 from . import data as D
 from . import efa as E
 from . import sem as S
+from . import lik as LK
 from . import measure as M
 from . import bridge as B
 from . import mediation as MED
@@ -321,17 +322,21 @@ def split(seed=1, strata=None, frac=0.5):
     return {"n": len(A), "n_efa": int(mask.sum()), "n_cfa": int((~mask).sum()), "seed": seed, "strata": strata}
 
 
-def analysis_csv(syntax, part="all", missing="listwise"):
+def analysis_csv(syntax, part="all", missing="listwise", group=None):
     """Data exactly as used in the model analysis: after recoding, item reversal, exclusions, and selection
     of the sample subset; model variables only, with the source file row number. The exported code reproduces the result with this file."""
     _require()
-    if missing == "em":
-        # EM: export of incomplete data (excluding fully empty rows); complete cases do not reproduce the EM covariance
+    if missing in ("em", "fiml"):
+        # EM / FIML: export of incomplete data (excluding fully empty rows); complete cases do not reproduce the result
         A_ = _part(part)
-        obs = S.Spec(syntax, list(A_.columns)).obs
+        obs = S.Spec(syntax, [c for c in A_.columns if c != group]).obs
         d = A_[obs].dropna(how="all")
+        if group:
+            d = d.assign(**{group: A_.loc[d.index, group]})
     else:
         d, C, n, obs, n_complete = _model_data(syntax, part, "listwise")
+        if group:
+            d = d.assign(**{group: _part(part).loc[d.index, group]})
     steps = []
     for ch in STATE["changes"]:
         if ch["kind"] == "reverse":
@@ -484,6 +489,9 @@ def _model_data(syntax, part, missing="listwise"):
     A = _part(part)
     spec = S.Spec(syntax, list(A.columns))
     sub = A[spec.obs]
+    if missing == "fiml":
+        d = sub.dropna(how="all")
+        return d, None, len(d), spec.obs, len(sub.dropna())
     if missing == "em" and sub.isna().any().any():
         rows_any = sub.dropna(how="all")
         mu, C = D.em_cov(rows_any.to_numpy(float))
@@ -515,8 +523,45 @@ def _collinearity(f, pt, r_cut=0.90):
     return out
 
 
+def _fit_lik(syntax, estimator, part, missing, mi, std_lv):
+    """MLR and FIML (version 2): the likelihood engine with a mean structure, same response shape as fit()."""
+    d, C, n, obs, n_complete = _model_data(syntax, part, "fiml" if missing == "fiml" else "listwise")
+    lf = LK.fit(syntax, d, estimator=estimator, missing="fiml" if missing == "fiml" else "listwise", std_lv=std_lv)
+    o = lf.groups[0]
+    o.acov, o.se, o.fit, o.n = lf.acov, lf.se, lf.fit, lf.N
+    rows = LK.param_rows(lf)
+    keys = ("lhs", "op", "rhs", "label", "free", "est", "se", "z", "p", "ci_lo", "ci_hi", "std", "std_se", "std_lo", "std_hi")
+    pt = [{k: r[k] for k in keys} for r in rows if r["op"] != "~1"]
+    means = [{k: r[k] for k in keys} for r in rows if r["op"] == "~1"]
+    for r in pt:
+        r["label_text"] = STATE["meta"].get(r["rhs"], {}).get("label", "")
+    defined = S._defined(o) if lf.acov is not None else []
+    warns = list(o.spec.warnings) + list(lf.warnings)
+    mi_rows = []
+    if mi and lf.acov is not None:
+        if missing != "fiml":
+            try:
+                mi_rows = S.fit_model(syntax, data=d, estimator="ML", mi=True, std_lv=std_lv).mi
+            except Exception:
+                mi_rows = []
+        else:
+            warns.append({"line": 0, "level": "info", "message": I18N.T("Indeksy modyfikacji nie są dostępne przy FIML.")})
+    rows_id = hashlib.sha1(",".join(map(str, d.index.tolist())).encode()).hexdigest()[:16]
+    nodes = [{"id": v, "kind": "latent" if v in o.spec.lat else "observed", "label": STATE["meta"].get(v, {}).get("label", "")} for v in o.spec.vars]
+    return {"syntax": syntax, "estimator": lf.estimator, "requested_estimator": estimator, "missing": missing, "n": n, "n_complete": n_complete,
+            "part": part, "fit": lf.fit, "params": pt, "means": means, "r2": o.r2, "defined": defined, "mi": mi_rows,
+            "converged": lf.converged, "iterations": lf.iterations, "heywood": o.heywood, "nodes": nodes,
+            "latent": o.spec.lat, "observed": o.spec.obs, "rows_id": rows_id, "missing_mode": missing,
+            "split_seed": STATE.get("split_seed") if part in ("efa", "cfa") else None,
+            "free_params": sorted({(p["lhs"], p["op"], p["rhs"]) for p in pt if p["free"]}), "df": lf.df, "npar": lf.npar, "warnings": warns,
+            "collinearity": _collinearity(o, pt),
+            "scales_used": {lv: [p["rhs"] for p in o.spec.params if p["op"] == "=~" and p["lhs"] == lv] for lv in o.spec.lat}}
+
+
 def fit(syntax, estimator="ML", part="cfa", missing="listwise", mi=True, std_lv=False):
     _require()
+    if estimator == "MLR" or missing == "fiml":
+        return _fit_lik(syntax, estimator, part, missing, mi, std_lv)
     d, C, n, obs, n_complete = _model_data(syntax, part, missing)
     est = estimator if d is not None else "ML"
     rows_id = hashlib.sha1(",".join(map(str, d.index.tolist())).encode()).hexdigest()[:16] if d is not None else None
@@ -584,7 +629,7 @@ class _BootJob:
 
 
 # --------------------------------------------------------------------------- model comparison
-def compare_models(models, part="cfa", estimator="ML", require_admissible=True):
+def compare_models(models, part="cfa", estimator="ML", require_admissible=True, missing="listwise"):
     """Comparison of nested models: Δχ² (for MLM scaled using the Satorra-Bentler method, 2001), ΔCFI, AIC, BIC.
 
     The test is computed only for pairs with the same observed variables and the same data rows, with solutions
@@ -596,7 +641,7 @@ def compare_models(models, part="cfa", estimator="ML", require_admissible=True):
     fits = []
     for m in models:
         try:
-            r = fit(m["syntax"], estimator, part, mi=False)
+            r = fit(m["syntax"], estimator, part, missing=missing, mi=False)
             fits.append({"id": m["id"], "name": m.get("name", m["id"]), "fit": r["fit"], "df": r["df"], "ok": True, "n": r["n"],
                          "observed": sorted(r["observed"]), "rows_id": r["rows_id"], "converged": r["converged"],
                          "admissible": not r["heywood"], "free": set(map(tuple, r["free_params"])), "missing_mode": r["missing_mode"]})
@@ -651,6 +696,44 @@ def compare_models(models, part="cfa", estimator="ML", require_admissible=True):
 
 
 # --------------------------------------------------------------------------- mediacja / most
+def _invariance_run(syntax, group, levels, estimator, missing, partial, part, std_lv, proposals="flagged"):
+    _require()
+    A = _part(part)
+    if group not in A.columns:
+        raise S.ModelError(I18N.T("Zmienna grupująca „{p0}” nie występuje w danych.", p0=group))
+    obs = S.Spec(syntax, [c for c in A.columns if c != group], meanstructure=True).obs
+    d = A[obs + [group]]
+    d = d[d[group].notna()]
+    vl = STATE["meta"].get(group, {}).get("value_labels") or {}
+
+    def lab(v):
+        k = str(int(v)) if float(v).is_integer() else str(v)
+        return str(vl.get(k, k))
+
+    d = d.assign(**{group: [lab(v) for v in d[group]]})
+    counts = d[group].value_counts()
+    small = [str(k) for k, c in counts.items() if c < 30]
+    if len(counts) < 2:
+        raise S.ModelError(I18N.T("Zmienna grupująca musi mieć co najmniej dwie wartości."))
+    if len(counts) > 12:
+        raise S.ModelError(I18N.T("Zmienna grupująca ma {p0} wartości; wybierz zmienną o najwyżej 12 grupach.", p0=len(counts)))
+    run = LK.InvarianceRun(syntax, d, group, levels or ("configural", "metric", "scalar", "strict"), estimator,
+                           "fiml" if missing == "fiml" else "listwise", partial or (), std_lv, proposals=proposals)
+    run.small_groups = small
+    return run
+
+
+def invariance(syntax, group, levels=None, estimator="MLR", missing="listwise", partial=None, part="all", std_lv=False, proposals=True):
+    """Measurement-invariance ladder across the groups of a nominal variable (configural, metric, scalar, strict)."""
+    run = _invariance_run(syntax, group, levels, estimator, missing, partial, part, std_lv, proposals)
+    run.step(len(run.levels))
+    res = run.result()
+    res.pop("_runfits", None)
+    res["small_groups"] = run.small_groups
+    return res
+
+
+
 def moderation(x, w, y, center=True, probe="sd"):
     _require()
     return MED.model1(_analysis_df(), STATE["scales"], x, w, y, center, probe)
@@ -676,6 +759,8 @@ def job_start(kind, params):
     elif kind == "stability":
         job = _StabilityJob(params["items"], params["k"], params.get("corr", "auto"), params.get("extraction", "minres"), params.get("rotation", "oblimin"),
                             params.get("part", "efa"), params.get("B", 200), params.get("seed", 1))
+    elif kind == "invariance":
+        job = _InvarianceJob(params)
     elif kind == "omega":
         job = _OmegaJob(params.get("scales") or STATE["scales"], params.get("part", "all"), params.get("R", 300), params.get("seed", 1))
     else:
@@ -736,3 +821,24 @@ class _OmegaJob:
                 out[k] = {"omega_lo": float(np.percentile(v, 2.5)), "omega_hi": float(np.percentile(v, 97.5)),
                           "alpha_lo": float(np.percentile(a, 2.5)), "alpha_hi": float(np.percentile(a, 97.5))}
         return {"ci": out, "R": self.R, "done": self.done, "seed": self.seed}
+
+
+class _InvarianceJob:
+    """Invariance ladder as a job: one level (model fit) per step; result() is the report for the levels fitted so far."""
+
+    def __init__(self, p):
+        self.run = _invariance_run(p["syntax"], p["group"], p.get("levels"), p.get("estimator", "MLR"), p.get("missing", "listwise"),
+                                   p.get("partial"), p.get("part", "all"), p.get("std_lv", False), p.get("proposals", "flagged"))
+        self.R = self.run.total
+        self.done = 0
+
+    def step(self, chunk=1):
+        fin = self.run.step(1)
+        self.done = self.run.done
+        return fin
+
+    def result(self):
+        res = self.run.result() if self.run.done else {"levels": [], "all_levels": self.run.levels, "fits": {}, "steps": [], "finished": False}
+        res.pop("_runfits", None)
+        res["small_groups"] = self.run.small_groups
+        return res

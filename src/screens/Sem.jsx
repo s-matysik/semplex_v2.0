@@ -226,7 +226,7 @@ export default function SemScreen() {
                 {t("Sprawdź, jak wybrana zależność zmienia się z reprezentacją konstruktów: średnie pozycji, SAM, przybliżenie ESEM i SEM łączny w modelu zredukowanym.")}
               </Interpretation>
               {mode !== 'simple' ? <div className="row"><Button size="sm" variant="secondary" icon="download" onClick={async () => { const a = await engine.call('analysis_csv', { syntax: r.syntax, part: r.part }); download(ANALYSIS_FILE, a.csv, 'text/csv;charset=utf-8'); toast(t("Pobrano dane analityczne: N = {0}, {1} zmiennych{2}.", { 0: a.n, 1: a.vars.length, 2: a.steps.length ? t("; przygotowanie: ") + a.steps.join(', ') : '' })); }}>Dane analityczne (CSV) do kodu</Button></div> : null}
-              {mode !== 'simple' ? <CodeExport snippets={codeSnippets(r.syntax, { estimator: r.estimator, part: r.part === 'all' ? undefined : r.part, seed: r.split_seed != null ? r.split_seed : settings.seed, kind: 'sem', bootstrap: bootOk ? boot.value.R : undefined, version: ENGINE_VERSION })} defaultLang={mode === 'code' ? 'lavaan' : 'python'} meta={t("SEMplex {0} · {1}", { 0: ENGINE_VERSION, 1: r.estimator })} /> : null}
+              {mode !== 'simple' ? <CodeExport snippets={codeSnippets(r.syntax, { estimator: r.estimator, part: r.part === 'all' ? undefined : r.part, seed: r.split_seed != null ? r.split_seed : settings.seed, kind: 'sem', bootstrap: bootOk ? boot.value.R : undefined, version: ENGINE_VERSION, missing: r.missing_mode })} defaultLang={mode === 'code' ? 'lavaan' : 'python'} meta={t("SEMplex {0} · {1}", { 0: ENGINE_VERSION, 1: r.estimator })} /> : null}
             </div>
           </div>
         </>

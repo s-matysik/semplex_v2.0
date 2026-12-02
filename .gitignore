@@ -17,3 +17,8 @@ specyfikacja-semplex.md
 # dane zewnętrzne (GPL-3, pobierane przez validation/lavaan_reference.R) i manuskrypt
 validation/data/
 paper/
+
+# version 2: data downloaded by the validation scripts (psych::bfi, GPL-2+) and working logs
+validation/v2/data/
+validation/v2/results/_*.log
+validation/v2/results/*_shard*.json

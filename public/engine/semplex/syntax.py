@@ -54,15 +54,18 @@ def _term(term, line):
         else:
             raise SyntaxIssue((line, I18N.T("Nie rozpoznano modyfikatora „{p0}”.", p0=mod)))
     if term == "1":
-        return None, mods  # intercept - mean structure is not supported
+        return None, mods  # intercept / mean: used only when the model has a mean structure
     if not re.fullmatch(_NAME, term):
         raise SyntaxIssue((line, I18N.T("„{p0}” nie jest poprawną nazwą zmiennej.", p0=term)))
     return term, mods
 
 
-def parse(text):
-    """Returns a dictionary: lines (list of statements), defined, errors, warnings."""
-    res = {"measurement": [], "regressions": [], "covariances": [], "defined": [], "errors": [], "warnings": []}
+def parse(text, meanstructure=False):
+    """Returns a dictionary: lines (list of statements), defined, errors, warnings, intercepts.
+
+    `y ~ 1` statements are returned under "intercepts" (modifiers such as 0*1 or label*1 allowed). Without a mean
+    structure they are ignored with a warning, as in version 1."""
+    res = {"measurement": [], "regressions": [], "covariances": [], "intercepts": [], "defined": [], "errors": [], "warnings": []}
     for line, st in _statements(text or ""):
         op = None
         for o in _OPS:
@@ -100,7 +103,12 @@ def parse(text):
             continue
         for name, mods in terms:
             if name is None:
-                res["warnings"].append({"line": line, "message": I18N.T("Wyrazy wolne (~ 1) są pomijane - model nie ma struktury średnich."), "level": "warn"})
+                if op != "~":
+                    res["errors"].append({"line": line, "message": I18N.T("Wyraz wolny (1) może wystąpić tylko po operatorze ~.")})
+                elif meanstructure:
+                    res["intercepts"].append({"lhs": lhs, "line": line, **mods})
+                else:
+                    res["warnings"].append({"line": line, "message": I18N.T("Wyrazy wolne (~ 1) są pomijane - model nie ma struktury średnich."), "level": "warn"})
                 continue
             item = {"lhs": lhs, "rhs": name, "line": line, **mods}
             key = {"=~": "measurement", "~": "regressions", "~~": "covariances"}[op]

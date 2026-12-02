@@ -5,7 +5,7 @@ import {
 } from 'semplex-ui';
 import { useStore, setState, toggleTheme, go, cancelJob, setSettings, getState, setLang } from './store.js';
 import { t, LANGS, lazy } from './i18n/index.js';
-import { overallFit, RULES, grade } from './lib/fit.js';
+import { overallFit, RULES, grade, isScaled } from './lib/fit.js';
 import { saveProject, openProjectFile } from './lib/project.js';
 import DataScreen from './screens/Data.jsx';
 import StatsScreen from './screens/Stats.jsx';
@@ -15,6 +15,7 @@ import CfaScreen from './screens/Cfa.jsx';
 import SemScreen from './screens/Sem.jsx';
 import MedScreen from './screens/Mediation.jsx';
 import BridgeScreen from './screens/Bridge.jsx';
+import GroupsScreen from './screens/Groups.jsx';
 import ReportScreen from './screens/Report.jsx';
 import LogScreen from './screens/Log.jsx';
 import PlannedScreen from './screens/Planned.jsx';
@@ -24,7 +25,7 @@ const LABELS = lazy(() => ({ data: t("Dane i czyszczenie"), stats: t("Opisowe i 
   ml: t("Modele wielopoziomowe"), report: t("Raport"), log: t("Dziennik decyzji") }));
 
 const NEXT = lazy(() => ({ data: ['stats', t("Przejdź do opisowych")], stats: ['rel', t("Przejdź do rzetelności")], rel: ['efa', t("Przejdź do EFA")], efa: ['cfa', t("Przejdź do CFA")],
-  cfa: ['sem', t("Przejdź do SEM")], sem: ['bridge', t("Porównaj podejścia")], med: ['report', t("Przejdź do raportu")], bridge: ['report', t("Przejdź do raportu")],
+  cfa: ['sem', t("Przejdź do SEM")], sem: ['bridge', t("Porównaj podejścia")], med: ['report', t("Przejdź do raportu")], bridge: ['report', t("Przejdź do raportu")], groups: ['report', t("Przejdź do raportu")],
   report: null, log: ['report', t("Przejdź do raportu")] }));
 
 class ScreenBoundary extends React.Component {
@@ -53,6 +54,7 @@ function screenFor(module) {
     case 'sem': return <SemScreen />;
     case 'med': return <MedScreen />;
     case 'bridge': return <BridgeScreen />;
+    case 'groups': return <GroupsScreen />;
     case 'report': return <ReportScreen />;
     case 'log': return <LogScreen />;
     default: return <PlannedScreen module={module} label={LABELS[module]} />;
@@ -71,10 +73,11 @@ function useNav() {
       over.rel = { status: grade(worst, RULES.omega) };
     }
     if (r.efa && r.efa.value) over.efa = { status: r.efa.value.proposals.length ? 'ok' : 'good', count: r.efa.value.k };
-    if (r.cfa && r.cfa.value) over.cfa = { status: overallFit(r.cfa.value.fit, r.cfa.value.estimator === 'MLM') };
-    if (r.sem && r.sem.value) over.sem = { status: overallFit(r.sem.value.fit, r.sem.value.estimator === 'MLM') };
+    if (r.cfa && r.cfa.value) over.cfa = { status: overallFit(r.cfa.value.fit, isScaled(r.cfa.value.estimator)) };
+    if (r.sem && r.sem.value) over.sem = { status: overallFit(r.sem.value.fit, isScaled(r.sem.value.estimator)) };
     if (r.bridge && r.bridge.value) over.bridge = { status: 'good' };
     if (r.med && r.med.value) over.med = { status: 'good' };
+    if (r.groups && r.groups.value && r.groups.value.levels && r.groups.value.levels.length) over.groups = { status: 'good' };
     const active = s.decisions.filter((d) => !d.reverted).length;
     if (active) over.log = { count: active };
     Object.keys(over).forEach((k) => { if (r[k] && r[k].stale) over[k].status = 'ok'; });
@@ -154,7 +157,7 @@ function HelpDialog() {
           <tr><td><Kbd>{t("Ctrl")}</Kbd> <Kbd>{t("Enter")}</Kbd></td><td>{t("Uruchom model w edytorze składni")}</td></tr>
           <tr><td><Kbd>{t("Delete")}</Kbd> / <Kbd>{t("Esc")}</Kbd></td><td>{t("Usuń / odznacz element na płótnie modelu")}</td></tr>
         </tbody></table>
-        <p className="subtle">Zgodność: estymacja ML i MLM (Satorra–Bentler) z konwencjami lavaan (macierz kowariancji z dzielnikiem N, pierwszy ładunek = 1). Wyniki testowano na zbiorach Holzinger–Swineford i Political Democracy względem lavaan. Licencja MIT.</p>
+        <p className="subtle">Zgodność: estymacja ML, MLM (Satorra-Bentler) i MLR (Huber-White, Yuan-Bentler), FIML przy brakach danych oraz wielogrupowa inwariancja pomiarowa, zgodnie z konwencjami lavaan (macierz kowariancji z dzielnikiem N, pierwszy ładunek = 1). Wyniki porównano z lavaan na zbiorach Holzinger-Swineford, Political Democracy, bfi i danych syntetycznych. Licencja MIT.</p>
       </div>
     </Dialog>
   );

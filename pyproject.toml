@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "semplex"
+version = "2.0.0"
+description = "SEMplex engine: EFA, CFA and SEM for questionnaire data with FIML, MLR and multigroup measurement invariance (the same Python code runs in the browser through Pyodide)."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Sebastian Matysik", email = "sebastian.matysik@usz.edu.pl" }]
+keywords = ["structural equation modeling", "confirmatory factor analysis", "measurement invariance", "FIML", "survey research"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Intended Audience :: Science/Research",
+  "Topic :: Scientific/Engineering",
+]
+dependencies = ["numpy>=1.26", "scipy>=1.11", "pandas>=2.0"]
+
+[project.optional-dependencies]
+xlsx = ["openpyxl>=3.1"]
+test = ["pytest>=8"]
+
+[project.scripts]
+semplex = "semplex.cli:main"
+
+[project.urls]
+Repository = "https://github.com/s-matysik/semplex_v2.0"
+Application = "https://s-matysik.github.io/semplex_v2.0/"
+
+# One source tree: the folder served to the browser (public/engine/semplex) is also the installable package.
+[tool.setuptools]
+package-dir = { "semplex" = "public/engine/semplex" }
+packages = ["semplex"]
