@@ -78,18 +78,18 @@ def one_fit(df, method):
             d = df.dropna()
             f = S.fit_model(MODEL, data=d, estimator="ML", se=True)
             pt = S.param_table(f)
-            ok = f.converged and not f.heywood
+            conv, hey = bool(f.converged), bool(f.heywood)
             n = len(d)
         else:
             lf = L.fit(MODEL, df, estimator="ML", missing="fiml")
             pt = [r for r in L.param_rows(lf) if r["op"] != "~1"]
-            ok = lf.converged and not lf.groups[0].heywood
+            conv, hey = bool(lf.converged), bool(lf.groups[0].heywood)
             n = lf.N
         b = [r for r in pt if r["op"] == "~" and r["lhs"] == "F2" and r["rhs"] == "F1"][0]
         lo = [r["std"] for r in pt if r["op"] == "=~"]
-        return {"ok": bool(ok), "beta": b["std"], "se": b["std_se"], "load": float(np.mean(lo)), "n": int(n)}
-    except Exception as e:  # a failed fit counts against the method
-        return {"ok": False, "error": type(e).__name__, "n": 0}
+        return {"ok": bool(conv and not hey), "converged": conv, "heywood": hey, "beta": b["std"], "se": b["std_se"], "load": float(np.mean(lo)), "n": int(n)}
+    except Exception as e:  # an exception is a failed fit; it is excluded from bias, SD and coverage and counted below
+        return {"ok": False, "converged": False, "heywood": False, "error": type(e).__name__, "n": 0}
 
 
 def run(reps, shard, nshard):
@@ -125,10 +125,14 @@ def table(cells):
         mech, m = k.split("_")
         for meth, lst in v.items():
             ok = [x for x in lst if x["ok"]]
+            bad = [x for x in lst if not x["ok"]]
             b = np.array([x["beta"] for x in ok])
             se = np.array([x["se"] for x in ok])
             cover = np.mean(np.abs(b - BETA) <= 1.959964 * se)
             rows.append({"mechanism": mech, "missing_rate": float(m), "method": meth, "reps": len(lst), "converged_admissible": len(ok),
+                         "excluded": len(bad), "excluded_exception": sum(1 for x in bad if x.get("error")),
+                         "excluded_not_converged": sum(1 for x in bad if not x.get("error") and not x.get("converged")),
+                         "excluded_heywood_case": sum(1 for x in bad if not x.get("error") and x.get("converged") and x.get("heywood")),
                          "mean_n_used": float(np.mean([x["n"] for x in lst])), "beta_mean": float(b.mean()),
                          "bias_pct": float(100 * (b.mean() - BETA) / BETA), "empirical_sd": float(b.std(ddof=1)),
                          "mean_se": float(se.mean()), "rmse": float(np.sqrt(np.mean((b - BETA) ** 2))), "coverage95": float(cover),
@@ -149,6 +153,8 @@ if __name__ == "__main__":
         out = {"design": {"N": N, "beta_std": BETA, "loadings": LAM.tolist(), "conditions": CONDITIONS, "seed": SEED0, "a_mar": {str(k): v for k, v in A_MAR.items()}},
                "table": table(cells)}
         json.dump(out, open(a.out, "w"), indent=1)
+        # raw per-replication rows of every cell (all fits, including the excluded ones), so that the table can be recomputed
+        json.dump({"design": out["design"], "cells": cells}, open(os.path.splitext(a.out)[0] + "_raw.json", "w"), separators=(",", ":"))
         print(pd.DataFrame(out["table"]).round(3).to_string())
     else:
         i, n = (int(x) for x in a.shard.split("/"))

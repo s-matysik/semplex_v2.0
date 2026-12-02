@@ -1039,5 +1039,6 @@ export default {
  "ΔCFI i RMSEA/SRMR": "ΔCFI and RMSEA/SRMR",
  "Δχ² skalowane (Satorra i Bentler, 2001) przy MLM i MLR": "Scaled Δχ² (Satorra and Bentler, 2001) under MLM and MLR",
  "wskaźniki skalowane: klucze *_scaled (MLM, MLR)": "scaled indices: keys *_scaled (MLM, MLR)",
- "zawiera kolumnę grupującą": "contains the grouping column"
+ "zawiera kolumnę grupującą": "contains the grouping column",
+ "FIML wymaga estymatora ML lub MLR: zamiast MLM zostanie użyty MLR.": "FIML requires the ML or MLR estimator: MLR will be used instead of MLM."
 };
