@@ -29,7 +29,7 @@ def sample():
 
 
 def test_version_is_2():
-    assert call("version")["semplex"] == "2.0.0"
+    assert call("version")["semplex"] == "2.0.1"
 
 
 def test_mlr_and_fiml_through_api(sample):
@@ -54,6 +54,13 @@ def test_invariance_by_gender(sample):
     assert res["latent_means"] and res["latent_means_level"] == "scalar"
     assert set(res["proposals"]) == {"metric", "scalar", "strict"}
     assert "_runfits" not in res
+
+
+def test_mlm_with_fiml_is_reported_as_mlr(sample):
+    """MLM needs complete data: with FIML the engine fits MLR, and the result (used for code, log and report) must say so."""
+    res = call("invariance", syntax=MODEL, group="plec", estimator="MLM", missing="fiml", proposals=False)
+    assert res["estimator"] == "MLR" and res["requested_estimator"] == "MLM"
+    assert all(f["estimator"] == "MLR" for f in res["fits"].values())
 
 
 def test_invariance_job_steps_one_level_at_a_time(sample):

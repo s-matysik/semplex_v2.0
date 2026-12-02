@@ -79,7 +79,10 @@ def one(task):
                 continue
             out[lv] = {"p": s["p"], "dchi2": s["dchi2"], "ddf": s["ddf"], "dcfi": s["dcfi"], "drmsea": s["drmsea"],
                        "flag_cfi": bool(s["flag_cfi"]), "flag_chen": bool(s["flag_chen"])}
-        out["conv"] = all(res["fits"][lv]["fit"].get("converged", True) for lv in res["fits"])
+        # the flag lives one level above the fit measures: res["fits"][level]["converged"]; a missing flag counts as not converged
+        out["conv"] = all(bool(res["fits"][lv].get("converged", False)) for lv in res["fits"])
+        out["heywood"] = any(len(h) > 0 for lv in res["fits"] for h in res["fits"][lv].get("heywood", []))
+        out["n_levels"] = len(res["fits"])
         tgt = sc.get("target")
         if tgt:
             lv = "metric" if sc["what"] == "loading" else "scalar"
@@ -100,7 +103,8 @@ def summarize(rs):
     for name in SCEN:
         R = [r for r in rs if r["scen"] == name]
         ok = [r for r in R if r["ok"]]
-        d = {"reps": len(R), "ok": len(ok)}
+        d = {"reps": len(R), "ok": len(ok), "all_levels_converged": sum(1 for r in ok if r.get("conv")),
+             "any_heywood_case": sum(1 for r in ok if r.get("heywood")), "errors": len(R) - len(ok)}
         for lv in ("metric", "scalar", "strict"):
             v = [r[lv] for r in ok if lv in r]
             if v:
@@ -112,6 +116,11 @@ def summarize(rs):
             d["top1"] = float(np.mean([x == 1 for x in rk])) if rk else None
             d["top3"] = float(np.mean([x <= 3 for x in rk])) if rk else None
             d["target_p_lt_05"] = float(np.mean([(r.get("target_p") is not None and r["target_p"] < .05) for r in ok]))
+            # the application shows release proposals only for steps that are flagged (delta CFI rule) or significant (p < .05)
+            lv = "metric" if SCEN[name]["what"] == "loading" else "scalar"
+            shown = [r for r in ok if r[lv]["flag_cfi"] or r[lv]["p"] < .05]
+            d["proposals_shown"] = len(shown)
+            d["proposals_shown_and_top1"] = sum(1 for r in shown if r.get("rank") == 1)
         d["median_sec"] = float(np.median([r["sec"] for r in ok])) if ok else None
         out[name] = d
     return out

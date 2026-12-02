@@ -82,7 +82,7 @@ export default function GroupsScreen() {
       if (!out.cancelled) {
         setResult('groups', Object.assign({}, out.result, { syntax, group: g.group }));
         logDecision({ module: t("Porównanie grup"), moduleIcon: 'split', kind: 'run', origin: 'manual',
-          action: t("Sprawdzono inwariancję pomiarową wg {0}", { 0: g.group }), reason: t("Estymator {0}, braki danych: {1}.", { 0: g.estimator, 1: miss === 'fiml' ? 'FIML' : 'listwise' }) });
+          action: t("Sprawdzono inwariancję pomiarową wg {0}", { 0: g.group }), reason: t("Estymator {0}, braki danych: {1}.", { 0: (miss === 'fiml' && g.estimator === 'MLM') ? 'MLR' : g.estimator, 1: miss === 'fiml' ? 'FIML' : 'listwise' }) });
       }
     });
   }
@@ -159,7 +159,7 @@ export default function GroupsScreen() {
             <Field label={t("Estymator")} hint={(ESTIMATORS.find((e) => e.value === gs.estimator) || {}).hint}>
               <Select value={gs.estimator} onChange={(e) => { setG({ estimator: e.target.value }); markStale(['groups']); }} options={ESTIMATORS} />
             </Field>
-            <Field label={t("Braki danych")} hint={miss === 'fiml' ? t("FIML wykorzystuje wszystkie dostępne odpowiedzi; zakłada MAR.") : t("Usuwa respondentów z jakimkolwiek brakiem w pozycjach modelu.")}>
+            <Field label={t("Braki danych")} hint={miss === 'fiml' ? (gs.estimator === 'MLM' ? t("FIML wymaga estymatora ML lub MLR: zamiast MLM zostanie użyty MLR.") : t("FIML wykorzystuje wszystkie dostępne odpowiedzi; zakłada MAR.")) : t("Usuwa respondentów z jakimkolwiek brakiem w pozycjach modelu.")}>
               <Select value={miss} onChange={(e) => { setState({ missing: e.target.value }); markStale(withDependents(['cfa', 'sem', 'groups'])); }} options={MISSING_OPTIONS} />
             </Field>
             {gs.partial.length ? (

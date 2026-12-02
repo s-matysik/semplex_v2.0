@@ -1,0 +1,6 @@
+# Python packages used for the stored version 2 results (see validation/v2/ENVIRONMENT.md for R, Node.js and Pyodide)
+numpy==2.5.4
+scipy==1.18.1
+pandas==3.0.6
+pytest==9.2.0
+matplotlib==3.11.1

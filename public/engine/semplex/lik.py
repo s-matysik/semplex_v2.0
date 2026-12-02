@@ -809,7 +809,9 @@ class InvarianceRun:
 
     def result(self):
         done = [lv for lv in self.levels if lv in self.fits]
-        out = {"levels": done, "all_levels": self.levels, "estimator": self.args["estimator"], "missing": self.args["missing"],
+        used = self.fits[done[0]].estimator if done else self.args["estimator"]  # MLM is replaced by MLR when data are incomplete
+        out = {"levels": done, "all_levels": self.levels, "estimator": used, "requested_estimator": self.args["estimator"],
+               "missing": self.args["missing"],
                "partial": list(self.args["partial"]), "group": self.args["group"], "fits": {}, "steps": [], "params": {},
                "proposals": {}, "latent_means": [], "finished": self.done >= self.total, "rules": CHEN_RULES, "_runfits": dict(self.fits)}
         for lv in done:

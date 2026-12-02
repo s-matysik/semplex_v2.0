@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.0.1 - 2026-12-02
+
+Corrections after an independent audit of the version 2.0.0 release and its article. The engine results of 2.0.0 are unchanged (agreement with lavaan: 8,214 quantities, largest normalized difference 2.8e-5).
+
+### Fixed
+- Group comparison: when MLM is requested together with FIML the engine fits MLR (MLM needs complete data); the result header, the exported Python and lavaan code, the decision log and the Methods paragraph now say MLR instead of MLM, the screen shows a hint, and a test covers the case.
+- Invariance simulation (`validation/v2/ladder_monte_carlo.py`): the convergence check read the flag from the wrong dictionary and could not fail. It now reads `fits[level]["converged"]` and records Heywood cases. The study was run again with the same seeds: all 3,500 ladders (14,000 fits) converged, no Heywood case, and every proportion is identical to the 2.0.0 run.
+- FIML simulation: the exclusion of fits is now reported by reason (not converged, Heywood case, exception) and the per-replication records are published (`mc_fiml_raw.json`); the table reproduces the 2.0.0 numbers (16 of 500 listwise fits excluded at MCAR 40%: 1 not converged, 15 Heywood cases; 7 of 500 at MAR 40%: Heywood cases).
+- README: the Type I error range quoted for the invariance simulation, the maximum score-test rank-first rate (99.8%, not 100%), the interpretation of the `psych::bfi` example (a ten-item model that fits poorly, not a property of the questionnaire; the strict step is rejected by the scaled test), the role of semTools (no reference value comes from it), and the status of `SEMplex_instruction.pdf` (manual of version 1.3, archival).
+
+### Added
+- `LICENSE.txt` (the MIT license, replacing `LICENSE`), `package-lock.json` (CI uses `npm ci`), `docs/guide-v2.md` (quick guide to FIML and the group comparison).
+- CI runs on every push; a new job runs the application in Chromium (Playwright): Pyodide starts in the browser, the sample is imported, the MLR + FIML ladder runs and is compared with the CPython reference recorded for the same data and model (`tools/e2e-browser.mjs`, `tests/fixtures/e2e_groups_v2.json`).
+- Validation: `validation/v2/lavaan_reference_score_hs.R` (generator of the Holzinger-Swineford score-test reference, reproduces the stored file exactly), `make_figure.py` and `make_table_bfi.py` (Figure 1 and Table 1 of the article from the result files), `run_all.py`, `ENVIRONMENT.md` (software versions, machine, how timings were taken) and `requirements-validation.txt`.
+
+### Changed
+- Version 2.0.1 (engine, Python package, application, citation file); `CITATION.cff` date.
+
 ## 2.0.0 - 2026-12-01
 
 Headline capability: **incomplete data and group comparison** - full-information maximum likelihood, the robust MLR estimator and a measurement-invariance ladder, in the browser application, as a Python package and on the command line.
