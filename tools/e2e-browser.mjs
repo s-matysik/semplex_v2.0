@@ -1,6 +1,7 @@
 /* End-to-end test in a real browser (Chromium): the built application is served over http, the Python engine starts in Pyodide
    (WebAssembly, downloaded from the CDN), the bundled sample is imported, and the invariance ladder (MLR + FIML, grouping variable
-   "plec") runs in the browser. The result is compared with the CPython reference recorded in tests/fixtures/wasm_v2.json.
+   "plec") runs in the browser. The result is compared with the CPython reference recorded in tests/fixtures/e2e_groups_v2.json
+   (python tools/record_e2e_groups.py): same data (no changes), same model, same options.
 
    Requires:  npm install --no-save playwright && npx playwright install chromium
    Run:       python -m http.server 8080 -d dist &    node tools/e2e-browser.mjs     (APP_URL overrides the address) */
@@ -10,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const REF = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests', 'fixtures', 'wasm_v2.json'), 'utf8'));
+const REF = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests', 'fixtures', 'e2e_groups_v2.json'), 'utf8'));
 const URL = process.env.APP_URL || 'http://127.0.0.1:8080/';
 const results = [];
 const check = (name, ok, detail) => { results.push({ name, ok: !!ok, detail }); console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${ok || !detail ? '' : '  - ' + String(detail).slice(0, 300)}`); };
@@ -61,9 +62,14 @@ try {
   check('four levels fitted and converged', res.levels.length === 4 && res.levels.every((lv) => res.fits[lv].converged), JSON.stringify(res.levels));
   check('estimator is MLR with FIML', res.estimator === 'MLR' && res.missing === 'fiml', `${res.estimator} ${res.missing}`);
   const rc = (a, b, tol) => a !== null && a !== undefined && Math.abs(a - b) <= tol * Math.max(1, Math.abs(b));
-  check('difference tests match CPython', res.steps.length === REF.inv.steps.length && res.steps.every((s, i) => rc(s.dchi2, REF.inv.steps[i].dchi2, 1e-5) && s.ddf === REF.inv.steps[i].ddf && rc(s.p, REF.inv.steps[i].p, 1e-5) && rc(s.dcfi, REF.inv.steps[i].dcfi, 1e-5)),
+  const norm = (x) => String(x).replace(/\s+/g, ' ').trim();
+  check('model syntax is the one used for the reference', norm(res.syntax) === norm(REF.syntax), norm(res.syntax));
+  check('fit at every level matches CPython', REF.levels.every((lv) => res.fits[lv] && ['chi2', 'chi2_scaled', 'cfi_scaled', 'rmsea_scaled', 'srmr'].every((k) => rc(res.fits[lv].fit[k], REF.fits[lv][k], 1e-5)) && res.fits[lv].fit.df === REF.fits[lv].df),
+    JSON.stringify(REF.levels.map((lv) => res.fits[lv] && res.fits[lv].fit.chi2)));
+  check('difference tests match CPython', res.steps.length === REF.steps.length && res.steps.every((s, i) => rc(s.dchi2, REF.steps[i].dchi2, 1e-5) && s.ddf === REF.steps[i].ddf && rc(s.p, REF.steps[i].p, 1e-5) && rc(s.dcfi, REF.steps[i].dcfi, 1e-5)),
     res.steps.map((s) => `${s.to}:${s.dchi2}`).join(' '));
-  check('latent means match CPython', res.latent_means.length === REF.inv.latent_means.length && res.latent_means.every((r, i) => rc(r.est, REF.inv.latent_means[i].est, 1e-5)));
+  check('latent means match CPython', res.latent_means.length === REF.latent_means.length && res.latent_means.every((r, i) => rc(r.est, REF.latent_means[i].est, 1e-5) && rc(r.se, REF.latent_means[i].se, 1e-5)),
+    res.latent_means.map((r) => r.est).join(' '));
   const body = await page.evaluate(() => document.body.innerText);
   check('results are shown on the screen', body.includes('Zmiany między poziomami') && body.includes('Dopasowanie na poziomach'));
   await page.screenshot({ path: path.join(ROOT, 'e2e-groups.png'), fullPage: true });

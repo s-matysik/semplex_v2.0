@@ -12,7 +12,7 @@ Corrections after an independent audit of the version 2.0.0 release and its arti
 
 ### Added
 - `LICENSE.txt` (the MIT license, replacing `LICENSE`), `package-lock.json` (CI uses `npm ci`), `docs/guide-v2.md` (quick guide to FIML and the group comparison).
-- CI runs on every push; a new job runs the application in Chromium (Playwright): Pyodide starts in the browser, the sample is imported, the MLR + FIML ladder runs and is compared with the CPython reference (`tools/e2e-browser.mjs`).
+- CI runs on every push; a new job runs the application in Chromium (Playwright): Pyodide starts in the browser, the sample is imported, the MLR + FIML ladder runs and is compared with the CPython reference recorded for the same data and model (`tools/e2e-browser.mjs`, `tests/fixtures/e2e_groups_v2.json`).
 - Validation: `validation/v2/lavaan_reference_score_hs.R` (generator of the Holzinger-Swineford score-test reference, reproduces the stored file exactly), `make_figure.py` and `make_table_bfi.py` (Figure 1 and Table 1 of the article from the result files), `run_all.py`, `ENVIRONMENT.md` (software versions, machine, how timings were taken) and `requirements-validation.txt`.
 
 ### Changed
