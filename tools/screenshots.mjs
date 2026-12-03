@@ -33,6 +33,16 @@ const shot = async (loc, name) => {
   await loc.screenshot({ path: path.join(OUT, name) });
   log('saved ' + name);
 };
+// tables: lift the panel out of the layout at its natural width so that no column is cut off by the scroll container
+const shotFull = async (loc, name) => {
+  await loc.scrollIntoViewIfNeeded();
+  const handle = await loc.elementHandle();
+  await handle.evaluate((el) => { el.dataset.sxStyle = el.getAttribute('style') || ''; el.style.cssText += ';position:fixed;left:0;top:0;width:max-content;max-width:none;z-index:99999;'; });
+  await page.waitForTimeout(200);
+  await loc.screenshot({ path: path.join(OUT, name) });
+  await handle.evaluate((el) => { el.setAttribute('style', el.dataset.sxStyle); delete el.dataset.sxStyle; });
+  log('saved ' + name);
+};
 let failed = false;
 try {
   await page.goto(URL, { waitUntil: 'load' });
@@ -65,19 +75,19 @@ try {
 
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({ path: path.join(OUT, 'groups-head.png'), clip: { x: 0, y: 0, width: 820, height: 260 } });
-  await shot(panel(en('Dopasowanie na poziomach')), 'groups-fit.png');
-  await shot(panel(en('Zmiany między poziomami')), 'groups-steps.png');
+  await shotFull(panel(en('Dopasowanie na poziomach')), 'groups-fit.png');
+  await shotFull(panel(en('Zmiany między poziomami')), 'groups-steps.png');
   const props = panel(en('Kandydaci do uwolnienia'));
   await props.waitFor({ timeout: 10000 });
-  await shot(props, 'groups-proposals.png');
-  await shot(panel(en('Średnie latentne względem pierwszej grupy')), 'groups-latent-means.png');
+  await shotFull(props, 'groups-proposals.png');
+  await shotFull(panel(en('Średnie latentne względem pierwszej grupy')), 'groups-latent-means.png');
 
   // release the first proposal: the model is refitted and the decision is logged
   await props.locator('button', { hasText: en('Uwolnij i przelicz') }).first().click();
   await page.waitForFunction(() => { const g = window.__semplex.getState().results.groups; return g && g.value && g.value.finished && g.value.partial && g.value.partial.length === 1; }, null, { timeout: 900000 });
   log('first proposal released and ladder refitted');
   await page.waitForTimeout(500);
-  await shot(panel(en('Zmiany między poziomami')), 'groups-steps-after.png');
+  await shotFull(panel(en('Zmiany między poziomami')), 'groups-steps-after.png');
   await page.screenshot({ path: path.join(OUT, 'groups-full-after.png'), fullPage: true });
 
   await page.evaluate(() => window.__semplex.go('log'));
