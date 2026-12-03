@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "semplex"
-version = "2.0.1"
+version = "2.0.2"
 description = "SEMplex engine: EFA, CFA and SEM for questionnaire data with FIML, MLR and multigroup measurement invariance (the same Python code runs in the browser through Pyodide)."
 readme = "README.md"
 requires-python = ">=3.10"

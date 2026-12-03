@@ -140,7 +140,7 @@ export default function GroupsScreen() {
       .concat([{ key: 'eq', label: t("Ograniczenie"), type: 'text', render: (v) => (v ? <Badge tone="neutral">{t("równe")}</Badge> : <Badge tone="brand">{t("swobodne")}</Badge>) }]);
     return { columns, rows: Array.from(byKey.values()) };
   })();
-  const meanRows = r && r.latent_means ? r.latent_means.map((m) => ({ group: m.group_label, factor: m.lhs, est: m.est, se: m.se, p: m.p, d: m.d })) : [];
+  const meanRows = r && r.latent_means ? r.latent_means.map((m) => ({ grp: m.group_label, factor: m.lhs, est: m.est, se: m.se, p: m.p, d: m.d })) : [];
   const snippets = full ? groupSnippets(full.syntax, { group: full.group, estimator: full.estimator, missing: full.missing, partial: full.partial, version: ENGINE_VERSION }) : null;
 
   return (
@@ -240,7 +240,7 @@ export default function GroupsScreen() {
           {meanRows.length ? (
             <Panel flush title={t("Średnie latentne względem pierwszej grupy")} subtitle={t("Poziom {0}; grupa odniesienia ma średnią 0", { 0: LEVEL_LABEL[r.latent_means_level] || '' })}>
               <div className="pad scroll-x">
-                <ResultTable dense columns={[{ key: 'group', label: t("Grupa"), type: 'text' }, { key: 'factor', label: t("Czynnik"), type: 'var' }, { key: 'est', label: t("Różnica"), type: 'est' }, { key: 'se', label: 'SE', type: 'num', digits: 3 }, { key: 'p', label: 'p', type: 'p' }, { key: 'd', label: 'd', type: 'num', digits: 2 }]}
+                <ResultTable dense columns={[{ key: 'grp', label: t("Grupa"), type: 'text' }, { key: 'factor', label: t("Czynnik"), type: 'var' }, { key: 'est', label: t("Różnica"), type: 'est' }, { key: 'se', label: 'SE', type: 'num', digits: 3 }, { key: 'p', label: 'p', type: 'p' }, { key: 'd', label: 'd', type: 'num', digits: 2 }]}
                   rows={meanRows} note={t("d - różnica średnich w jednostkach odchylenia standardowego czynnika w grupie odniesienia. Porównanie ma sens dopiero przy inwariancji skalarnej (co najmniej częściowej).")} />
               </div>
             </Panel>
