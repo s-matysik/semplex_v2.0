@@ -21,7 +21,7 @@ const en = (pl) => EN[pl] || pl;                  // interface label in English 
 const log = (m) => console.log(m);
 
 const browser = await chromium.launch();
-const context = await browser.newContext({ locale: 'en-US', viewport: { width: 1400, height: 1000 }, deviceScaleFactor: 2 });
+const context = await browser.newContext({ locale: 'en-US', viewport: { width: 820, height: 1000 }, deviceScaleFactor: 2 });
 await context.addInitScript(() => { try { localStorage.setItem('sx-lang', 'en'); } catch (e) { /* ignore */ } });
 const page = await context.newPage();
 const problems = [];
@@ -64,7 +64,7 @@ try {
   await page.screenshot({ path: path.join(OUT, 'groups-full-before.png'), fullPage: true });
 
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.screenshot({ path: path.join(OUT, 'groups-head.png'), clip: { x: 0, y: 0, width: 1400, height: 260 } });
+  await page.screenshot({ path: path.join(OUT, 'groups-head.png'), clip: { x: 0, y: 0, width: 820, height: 260 } });
   await shot(panel(en('Dopasowanie na poziomach')), 'groups-fit.png');
   await shot(panel(en('Zmiany między poziomami')), 'groups-steps.png');
   const props = panel(en('Kandydaci do uwolnienia'));
