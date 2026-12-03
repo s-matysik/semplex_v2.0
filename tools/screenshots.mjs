@@ -70,6 +70,7 @@ try {
   const props = panel(en('Kandydaci do uwolnienia'));
   await props.waitFor({ timeout: 10000 });
   await shot(props, 'groups-proposals.png');
+  await shot(panel(en('Średnie latentne względem pierwszej grupy')), 'groups-latent-means.png');
 
   // release the first proposal: the model is refitted and the decision is logged
   await props.locator('button', { hasText: en('Uwolnij i przelicz') }).first().click();

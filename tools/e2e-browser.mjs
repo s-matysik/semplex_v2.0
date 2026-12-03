@@ -70,6 +70,11 @@ try {
     res.steps.map((s) => `${s.to}:${s.dchi2}`).join(' '));
   check('latent means match CPython', res.latent_means.length === REF.latent_means.length && res.latent_means.every((r, i) => rc(r.est, REF.latent_means[i].est, 1e-5) && rc(r.se, REF.latent_means[i].se, 1e-5)),
     res.latent_means.map((r) => r.est).join(' '));
+  const lm = await page.evaluate((title) => {
+    const sec = [...document.querySelectorAll('section.sx-panel')].find((s) => ((s.querySelector('h3.sx-panel-title') || {}).textContent || '').includes(title));
+    return sec ? [...sec.querySelectorAll('tbody tr')].map((tr) => [...tr.querySelectorAll('td')].map((td) => td.textContent.trim())) : null;
+  }, 'Średnie latentne względem pierwszej grupy');
+  check('latent-means panel shows estimates, not only group labels', lm && lm.length === REF.latent_means.length && lm.every((cells) => cells.length === 6 && cells.every((c) => c !== '') && /\d/.test(cells[2])), JSON.stringify(lm));
   const body = await page.evaluate(() => document.body.innerText);
   check('results are shown on the screen', body.includes('Zmiany między poziomami') && body.includes('Dopasowanie na poziomach'));
   await page.screenshot({ path: path.join(ROOT, 'e2e-groups.png'), fullPage: true });
