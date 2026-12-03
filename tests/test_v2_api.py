@@ -29,7 +29,7 @@ def sample():
 
 
 def test_version_is_2():
-    assert call("version")["semplex"] == "2.0.1"
+    assert call("version")["semplex"] == "2.0.2"
 
 
 def test_mlr_and_fiml_through_api(sample):
@@ -88,6 +88,13 @@ def test_compare_models_with_fiml_uses_the_scaled_difference(sample):
     res = call("compare_models", models=[{"id": "free", "syntax": MODEL}, {"id": "orth", "syntax": m2}], part="all", estimator="MLR", missing="fiml")
     t = res["tests"][0]
     assert t["scaled"] and t["ddf"] == 1 and t["nesting"] == "verified"
+
+
+def test_model_comparison_screen_passes_the_missing_mode():
+    """Version 2.0.1 left the missing-data mode out of the call, so the CFA screen compared models on complete cases even with FIML selected."""
+    src = open(os.path.join(HERE, "..", "src", "screens", "Cfa.jsx"), encoding="utf-8").read()
+    call_line = [l for l in src.splitlines() if "engine.call('compare_models'" in l]
+    assert len(call_line) == 1 and "missing:" in call_line[0] and "r.missing_mode" in call_line[0]
 
 
 def test_analysis_csv_exports_incomplete_data_and_group(sample):

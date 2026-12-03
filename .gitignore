@@ -22,3 +22,7 @@ paper/
 validation/v2/data/
 validation/v2/results/_*.log
 validation/v2/results/*_shard*.json
+
+# screenshots written by tools/screenshots.mjs (uploaded by CI, not committed)
+screenshots/
+e2e-groups.png

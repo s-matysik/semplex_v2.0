@@ -3,8 +3,8 @@ message: "If you use this software, please cite it as below."
 title: "SEMplex: a browser-based tool for questionnaire-based structural equation modeling, sensitivity analysis, and decision logging"
 abstract: "Open-source browser application for questionnaire data: screening, reliability and validity, EFA, CFA, covariance-based SEM, mediation and moderation, a comparison of seven construct representations for one structural coefficient, and a reversible decision log. Version 2.0 adds full-information maximum likelihood for incomplete data, the robust MLR estimator, and multigroup measurement invariance (configural, metric, scalar and strict) with scaled difference tests and score-test release proposals; the same engine is installable as a Python package with a command line. All computation runs client-side in Pyodide."
 type: software
-version: 2.0.1
-date-released: "2026-12-02"
+version: 2.0.2
+date-released: "2026-12-03"
 license: MIT
 repository-code: "https://github.com/s-matysik/semplex_v2.0"
 url: "https://s-matysik.github.io/semplex_v2.0/"

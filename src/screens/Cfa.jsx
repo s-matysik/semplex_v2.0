@@ -163,7 +163,7 @@ export default function CfaScreen() {
     toast(t("Zapisano model „{0}” do porównania.", { 0: name }));
   }
   async function compareModels() {
-    await run(async () => setCmp(await engine.call('compare_models', { models: models.filter((m) => m.kind === 'cfa'), part: r.part, estimator })));
+    await run(async () => setCmp(await engine.call('compare_models', { models: models.filter((m) => m.kind === 'cfa'), part: r.part, estimator, missing: r.missing_mode === 'fiml' ? 'fiml' : 'listwise' })));
   }
 
   const scales = r ? r.scales_used : {};

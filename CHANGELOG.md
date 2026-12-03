@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.0.2 - 2026-12-03
+
+### Fixed
+- CFA screen: the comparison of nested models now uses the missing-data mode of the displayed fit. The engine already supported FIML in `compare_models`, but version 2.0.1 did not pass the mode from the interface, so with FIML selected the models were compared on complete cases. A test guards the call.
+
+### Added
+- `tools/screenshots.mjs`: English screenshots of the group comparison in Chromium (the synthetic three-group data set `tests/fixtures/syn3.csv` with MLR and FIML, release of the first score-test proposal, decision log); the CI job `browser` uploads them as an artifact.
+
+### Changed
+- Version 2.0.2 (engine, Python package, application, citation file). Results of the engine are unchanged.
+
 ## 2.0.1 - 2026-12-02
 
 Corrections after an independent audit of the version 2.0.0 release and its article. The engine results of 2.0.0 are unchanged (agreement with lavaan: 8,214 quantities, largest normalized difference 2.8e-5).
